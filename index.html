@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Surah Al-Jinn - Premium 16:9 Visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#000; display:flex; justify-content:center; align-items:center;
+    width:100vw; height:100vh; overflow:hidden;
+    font-family:'Poppins',sans-serif; color:#fff;
+  }
+  #stage {
+    width:1920px; height:1080px; position:relative; overflow:hidden;
+    background:#050811; transform-origin:center center; flex-shrink:0;
+    box-shadow:0 20px 80px rgba(0,0,0,.95);
+  }
+  .sky-backdrop { position:absolute; inset:0; transition:background 1.8s ease; z-index:1; }
+  .god-rays {
+    position:absolute; inset:-15%;
+    background:radial-gradient(circle at 75% 18%, rgba(255,232,163,.28), rgba(255,200,110,.06) 38%, transparent 70%);
+    filter:blur(28px); z-index:2; pointer-events:none;
+  }
+  #canvas-world { position:absolute; inset:0; width:1920px; height:1080px; z-index:3; pointer-events:none; }
+  .vignette {
+    position:absolute; inset:0; z-index:4; pointer-events:none;
+    background:
+      linear-gradient(to bottom, rgba(2,4,9,.60) 0%, rgba(2,4,9,.06) 32%, rgba(2,4,9,.28) 62%, rgba(2,4,9,.92) 100%),
+      radial-gradient(circle at center, transparent 48%, rgba(1,2,6,.78) 100%);
+  }
+  /* Top Bar */
+  .top-bar { position:absolute; top:36px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center; z-index:20; }
+  .badges { display:flex; gap:16px; align-items:center; }
+  .badge-gold {
+    background:rgba(7,11,20,.78); border:1px solid rgba(242,206,102,.55); color:#f6d77e;
+    padding:10px 26px; border-radius:999px; font-size:21px; font-weight:600; letter-spacing:1.6px; backdrop-filter:blur(8px);
+  }
+  .badge-info {
+    background:rgba(7,11,20,.78); border:1px solid rgba(255,255,255,.22); color:#e2e8f0;
+    padding:10px 24px; border-radius:999px; font-size:21px; font-weight:500; backdrop-filter:blur(8px);
+  }
+  .controls { display:flex; gap:12px; align-items:center; }
+  .btn {
+    background:linear-gradient(135deg,#f5d576,#b58214); color:#07090f; border:1.5px solid rgba(255,246,204,.9);
+    padding:12px 28px; font-size:21px; font-weight:700; border-radius:999px; cursor:pointer;
+    box-shadow:0 6px 22px rgba(212,175,55,.45); transition:transform .2s ease;
+  }
+  .btn:hover { transform:scale(1.04); }
+  .btn-ghost {
+    background:rgba(7,11,20,.78); color:#fff; border:1px solid rgba(255,255,255,.28);
+    padding:12px 22px; font-size:19px; font-weight:600; border-radius:999px; cursor:pointer; backdrop-filter:blur(8px);
+  }
+  /* Subtitles */
+  .sub-area { position:absolute; left:100px; right:100px; bottom:58px; z-index:12; text-align:center; }
+  .arabic-row {
+    font-family:'Amiri',serif; font-size:68px; line-height:1.72; direction:rtl; min-height:118px;
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px; margin-bottom:18px;
+  }
+  .ar-w {
+    color:#fff; text-shadow:0 3px 18px rgba(0,0,0,.96), 0 0 26px rgba(255,220,120,.40);
+    opacity:0; transform:translateY(14px) scale(.98); transition:opacity .3s ease, transform .32s ease;
+  }
+  .ar-w.on { opacity:1; transform:translateY(0) scale(1); }
+  .ar-w.active { color:#ffe28a; text-shadow:0 0 32px rgba(255,220,120,.85), 0 3px 18px rgba(0,0,0,.9); }
+  .roman-box {
+    display:inline-block; max-width:1620px; background:rgba(5,9,18,.82);
+    border:1px solid rgba(242,206,102,.36); border-bottom:4px solid rgba(242,206,102,.82);
+    border-radius:20px; padding:16px 42px; backdrop-filter:blur(12px); opacity:0; transition:opacity .35s ease;
+  }
+  .roman-box.on { opacity:1; }
+  .roman-row { font-size:31px; line-height:1.5; color:#fbf0d8; font-weight:500; }
+  .rm-w { display:inline-block; margin-right:9px; opacity:0; transform:translateY(8px); transition:opacity .22s ease, transform .24s ease; }
+  .rm-w.on { opacity:1; transform:translateY(0); }
+  .progress-bar-wrap { position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(255,255,255,.12); z-index:15; }
+  #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#b58214,#ffe28a); box-shadow:0 0 14px rgba(255,226,138,.8); }
+  .hint { position:absolute; bottom:14px; right:18px; z-index:16; font-size:16px; color:rgba(255,255,255,.55); }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="sky-backdrop" id="sky-backdrop"></div>
+  <div class="god-rays" id="god-rays"></div>
+  <canvas id="canvas-world" width="1920" height="1080"></canvas>
+  <div class="vignette"></div>
+
+  <div class="top-bar">
+    <div class="badges">
+      <div class="badge-gold">SURAH AL-JINN • 72</div>
+      <div class="badge-info" id="ayah-label">Bismillah</div>
+    </div>
+    <div class="controls">
+      <button class="btn-ghost" id="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <button class="btn" id="start-btn" onclick="togglePlayback()">▶ Start Video</button>
+    </div>
+  </div>
+
+  <div class="sub-area">
+    <div class="arabic-row" id="arabic-row"></div>
+    <div class="roman-box" id="roman-box"><div class="roman-row" id="roman-row"></div></div>
+  </div>
+
+  <div class="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div class="hint" id="hint">Space = Play / Pause • F = Fullscreen</div>
+</div>
+
+<script>
+  function fitScreen() {
+    const stage = document.getElementById("stage");
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener("resize", fitScreen);
+  fitScreen();
+
+  const cues = [
+    { start: 0, end: 8, label: "Bismillah", ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", rm: "Shuru Allah ke naam se jo bada meherban nihayat reham wala hai", world: "night_peaks", sky: "linear-gradient(170deg, #070e1d 0%, #132542 55%, #060b14 100%)" },
+    { start: 8, end: 27, label: "Ayah 1", ar: "قُلْ أُوحِيَ إِلَيَّ أَنَّهُ اسْتَمَعَ نَفَرٌ مِّنَ الْجِنِّ فَقَالُوا إِنَّا سَمِعْنَا قُرْآنًا عَجَبًا", rm: "Keh do ke mujh par wahi aayi hai ke jinon ki ek jamaat ne ghaur se suna, phir kaha: humne ek ajab Quran suna hai.", world: "night_peaks", sky: "linear-gradient(170deg, #071226 0%, #152b4d 55%, #050a14 100%)" },
+    { start: 27, end: 42, label: "Ayah 2", ar: "يَهْدِي إِلَى الرُّشْدِ فَآمَنَّا بِهِ ۖ وَلَن نُّشْرِكَ بِرَبِّنَا أَحَدًا", rm: "Jo seedhi raah dikhata hai, so hum us par imaan le aaye, aur apne Parwardigar ke saath kisi ko shareek na karenge.", world: "valley_river", sky: "linear-gradient(170deg, #071b24 0%, #113847 55%, #040d12 100%)" },
+    { start: 42, end: 57, label: "Ayah 3", ar: "وَأَنَّهُ تَعَالَىٰ جَدُّ رَبِّنَا مَا اتَّخَذَ صَاحِبَةً وَلَا وَلَدًا", rm: "Aur yeh ke hamare Parwardigar ki shaan buland hai, usne na koi biwi banayi aur na koi aulad.", world: "night_peaks", sky: "linear-gradient(170deg, #081124 0%, #182747 55%, #050812 100%)" },
+    { start: 57, end: 71, label: "Ayah 4", ar: "وَأَنَّهُ كَانَ يَقُولُ سَفِيهُنَا عَلَى اللَّهِ شَطَطًا", rm: "Aur yeh ke hamara bewaqoof Allah par na-haq aur jhooti baaten kehta tha.", world: "rocky_dusk", sky: "linear-gradient(170deg, #1a1210 0%, #33221c 55%, #0c0807 100%)" },
+    { start: 71, end: 88, label: "Ayah 5", ar: "وَأَنَّا ظَنَنَّا أَن لَّن تَقُولَ الْإِنسُ وَالْجِنُّ عَلَى اللَّهِ كَذِبًا", rm: "Aur humne samjha tha ke insaan aur jin Allah par kabhi jhoot nahi bolenge.", world: "night_peaks", sky: "linear-gradient(170deg, #081224 0%, #152645 55%, #040812 100%)" },
+    { start: 88, end: 105, label: "Ayah 6", ar: "وَأَنَّهُ كَانَ رِجَالٌ مِّنَ الْإِنسِ يَعُوذُونَ بِرِجَالٍ مِّنَ الْجِنِّ فَزَادُوهُمْ رَهَقًا", rm: "Aur yeh ke insaanon mein se kuch log jinon se panaah maangte the, to un jinon ne unki sarkashi aur khauf badha diya.", world: "rocky_dusk", sky: "linear-gradient(170deg, #1c100e 0%, #381e19 55%, #0d0706 100%)" },
+    { start: 105, end: 118, label: "Ayah 7", ar: "وَأَنَّهُمْ ظَنُّوا كَمَا ظَنَنتُمْ أَن لَّن يَبْعَثَ اللَّهُ أَحَدًا", rm: "Aur unhone bhi tumhari tarah yeh gumaan kiya tha ke Allah kisi ko dobaara zinda na karega.", world: "night_peaks", sky: "linear-gradient(170deg, #091224 0%, #162645 55%, #050812 100%)" },
+    { start: 118, end: 136, label: "Ayah 8", ar: "وَأَنَّا لَمَسْنَا السَّمَاءَ فَوَجَدْنَاهَا مُلِئَتْ حَرَسًا شَدِيدًا وَشُهُبًا", rm: "Aur humne aasmaan ko chhua to use sakht pehredaron aur chamakte shola-e-shahaab (meteors) se bhara paaya.", world: "meteor_sky", sky: "linear-gradient(170deg, #050a1a 0%, #121d3d 55%, #03060f 100%)" },
+    { start: 136, end: 153, label: "Ayah 9", ar: "وَأَنَّا كُنَّا نَقْعُدُ مِنْهَا مَقَاعِدَ لِلسَّمْعِ ۖ فَمَن يَسْتَمِعِ الْآنَ يَجِدْ لَهُ شِهَابًا رَّصَدًا", rm: "Aur hum sunne ke liye aasmaan ki jagahon par baithte the, ab jo sunne ki koshish kare wo apne liye taak mein laga shola paata hai.", world: "meteor_sky", sky: "linear-gradient(170deg, #060b1c 0%, #152142 55%, #040710 100%)" },
+    { start: 153, end: 168, label: "Ayah 10", ar: "وَأَنَّا لَا نَدْرِي أَشَرٌّ أُرِيدَ بِمَن فِي الْأَرْضِ أَمْ أَرَادَ بِهِمْ رَبُّهُمْ رَشَدًا", rm: "Aur hum nahi jaante ke zameen walon ke saath kisi burai ka irada kiya gaya hai ya unka Rab unhe bhalai ki raah dikhana chahta hai.", world: "valley_river", sky: "linear-gradient(170deg, #071a22 0%, #123642 55%, #040d10 100%)" },
+    { start: 168, end: 184, label: "Ayah 11", ar: "وَأَنَّا مِنَّا الصَّالِحُونَ وَمِنَّا دُونَ ذَٰلِكَ ۖ كُنَّا طَرَائِقَ قِدَدًا", rm: "Aur hum mein kuch nek hain aur kuch usse kam darje ke bhi; hum mukhtalif raaston par chalne wale thay.", world: "valley_river", sky: "linear-gradient(170deg, #071c21 0%, #123a40 55%, #040e10 100%)" },
+    { start: 184, end: 200, label: "Ayah 12", ar: "وَأَنَّا ظَنَنَّا أَن لَّن نُّعْجِزَ اللَّهَ فِي الْأَرْضِ وَلَن نُّعْجِزَهُ هَرَبًا", rm: "Aur humne samajh liya ke hum zameen mein Allah ko hargiz aajib nahi kar sakte aur na bhaag kar usse bach sakte hain.", world: "night_peaks", sky: "linear-gradient(170deg, #081324 0%, #152947 55%, #040912 100%)" },
+    { start: 200, end: 217, label: "Ayah 13", ar: "وَأَنَّا لَمَّا سَمِعْنَا الْهُدَىٰ آمَنَّا بِهِ ۖ فَمَن يُؤْمِن بِرَبِّهِ فَلَا يَخَافُ بَخْسًا وَلَا رَهَقًا", rm: "Aur jab humne hidayat (Quran) suni to us par imaan le aaye; jo apne Rab par imaan laaye use na kisi haq mein kami ka dar aur na kisi zyati ka.", world: "valley_river", sky: "linear-gradient(170deg, #061c24 0%, #103947 55%, #030d12 100%)" },
+    { start: 217, end: 233, label: "Ayah 14–15", ar: "وَأَنَّا مِنَّا الْمُسْلِمُونَ وَمِنَّا الْقَاسِطُونَ ۖ فَمَنْ أَسْلَمَ فَأُولَٰئِكَ تَحَرَّوْا رَشَدًا", rm: "Hum mein farmanbardar bhi hain aur haq se hatne wale bhi; jo farmanbardar hua usne seedhi raah chun li.", world: "night_peaks", sky: "linear-gradient(170deg, #081426 0%, #162c4a 55%, #040a14 100%)" },
+    { start: 233, end: 256, label: "Ayah 16–17", ar: "وَأَن لَّوِ اسْتَقَامُوا عَلَى الطَّرِيقَةِ لَأَسْقَيْنَاهُم مَّاءً غَدَقًا لِّنَفْتِنَهُمْ فِيهِ", rm: "Aur agar wo seedhi raah par qayam rehte to hum unhe khoob barasta hua paani pilate taake unhe usmein aazmayen.", world: "valley_river", sky: "linear-gradient(170deg, #061c26 0%, #0f3a4a 55%, #030d12 100%)" },
+    { start: 256, end: 274, label: "Ayah 18", ar: "وَأَنَّ الْمَسَاجِدَ لِلَّهِ فَلَا تَدْعُوا مَعَ اللَّهِ أَحَدًا", rm: "Aur yeh ke masajid sirf Allah ke liye hain, pas Allah ke saath kisi aur ko na pukaro.", world: "night_peaks", sky: "linear-gradient(170deg, #081224 0%, #152645 55%, #040812 100%)" },
+    { start: 274, end: 294, label: "Ayah 19–20", ar: "قُلْ إِنَّمَا أَدْعُو رَبِّي وَلَا أُشْرِكُ بِهِ أَحَدًا", rm: "Keh do ke main to sirf apne Rab ko pukarta hoon aur uske saath kisi ko shareek nahi thehrata.", world: "valley_river", sky: "linear-gradient(170deg, #071924 0%, #123445 55%, #040c12 100%)" },
+    { start: 294, end: 325, label: "Ayah 21–24", ar: "قُلْ إِنِّي لَا أَمْلِكُ لَكُمْ ضَرًّا وَلَا رَشَدًا", rm: "Keh do ke main tumhare liye na kisi nuqsaan ka ikhtiyar rakhta hoon aur na kisi bhalai ka; sab kuch Allah ke haath mein hai.", world: "rocky_dusk", sky: "linear-gradient(170deg, #171112 0%, #2e2022 55%, #0a0708 100%)" },
+    { start: 325, end: 365, label: "Ayah 25–28", ar: "عَالِمُ الْغَيْبِ فَلَا يُظْهِرُ عَلَىٰ غَيْبِهِ أَحَدًا", rm: "Wo ghaib ka jaanne wala hai, apne ghaib par kisi ko poori tarah zaahir nahi karta siwaye apne pasandeeda rasoolon ke.", world: "night_peaks", sky: "linear-gradient(170deg, #061024 0%, #122647 55%, #040812 100%)" }
+  ];
+
+  const totalSec = cues[cues.length - 1].end;
+  const skyBackdrop = document.getElementById("sky-backdrop");
+  const ayahLabel = document.getElementById("ayah-label");
+  const arabicRow = document.getElementById("arabic-row");
+  const romanBox = document.getElementById("roman-box");
+  const romanRow = document.getElementById("roman-row");
+  const startBtn = document.getElementById("start-btn");
+  const progressBar = document.getElementById("progress-bar");
+
+  let activeCueIndex = -1, playbackStartMs = 0, isPlaying = false, pausedAt = 0, wordTimers = [];
+  let started = false;
+
+  function clearWordTimers(){ wordTimers.forEach(id=>clearTimeout(id)); wordTimers=[]; }
+
+  function animateCueWords(cue){
+    clearWordTimers();
+    arabicRow.innerHTML=""; romanBox.classList.remove("on"); romanRow.innerHTML="";
+    const cueDurMs = Math.max(2500,(cue.end-cue.start)*1000);
+    const arWords = cue.ar.trim().split(/\s+/);
+    const rmWords = cue.rm.trim().split(/\s+/);
+    const arSpanMs = Math.min(cueDurMs*0.48, 7000);
+    const arStep = Math.max(220, arSpanMs/Math.max(arWords.length,1));
+    const arNodes = arWords.map(w=>{
+      const el=document.createElement("span"); el.className="ar-w"; el.textContent=w; arabicRow.appendChild(el); return el;
+    });
+    arNodes.forEach((el,idx)=>{
+      const t=setTimeout(()=>{ arNodes.forEach(n=>n.classList.remove("active")); el.classList.add("on","active"); }, idx*arStep);
+      wordTimers.push(t);
+    });
+    const rmStartMs = arNodes.length*arStep + 350;
+    const rmSpanMs = Math.max(1800, cueDurMs - rmStartMs - 800);
+    const rmStep = Math.max(85, rmSpanMs/Math.max(rmWords.length,1));
+    const rmNodes = rmWords.map(w=>{
+      const el=document.createElement("span"); el.className="rm-w"; el.textContent=w; romanRow.appendChild(el); return el;
+    });
+    const tCard=setTimeout(()=>{
+      romanBox.classList.add("on");
+      rmNodes.forEach((el,idx)=>{ const t=setTimeout(()=>el.classList.add("on"), idx*rmStep); wordTimers.push(t); });
+    }, rmStartMs);
+    wordTimers.push(tCard);
+  }
+
+  function applyCue(index){
+    activeCueIndex=index; const cue=cues[index];
+    ayahLabel.textContent=cue.label; skyBackdrop.style.background=cue.sky;
+    currentWorld=cue.world; animateCueWords(cue);
+  }
+
+  const canvas=document.getElementById("canvas-world");
+  const ctx=canvas.getContext("2d");
+  let currentWorld="night_peaks";
+
+  const stars=Array.from({length:220},()=>({ x:Math.random()*1920, y:Math.random()*660, r:Math.random()*2.2+.6, phase:Math.random()*Math.PI*2 }));
+  const particles=Array.from({length:60},()=>({ x:Math.random()*1920, y:Math.random()*1080, r:Math.random()*2+.8, speed:Math.random()*.4+.15, drift:Math.random()*20 }));
+  const meteors=Array.from({length:6},(_,i)=>({ x:380+i*300, y:90+i*55, len:110+i*18, speed:6.5+i*1 }));
+
+  function drawMountainRidge(points, topColor, bottomColor){
+    const grad=ctx.createLinearGradient(0,380,0,1080);
+    grad.addColorStop(0,topColor); grad.addColorStop(1,bottomColor);
+    ctx.beginPath(); ctx.moveTo(0,1080);
+    for(const [x,y] of points) ctx.lineTo(x,y);
+    ctx.lineTo(1920,1080); ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  }
+
+  function drawScene(nowSec){
+    ctx.clearRect(0,0,1920,1080);
+    for(const s of stars){
+      const twinkle=.35+.65*(.5+.5*Math.sin(nowSec*2.2+s.phase));
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(248,250,252,${twinkle*.85})`; ctx.fill();
+    }
+    // Floating golden dust particles - premium look
+    for(const p of particles){
+      p.y-=p.speed; if(p.y<0){ p.y=1080; p.x=Math.random()*1920; }
+      const px=p.x+Math.sin(nowSec*.6+p.drift)*18;
+      ctx.beginPath(); ctx.arc(px,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,226,138,.55)"; ctx.fill();
+    }
+    const moonX=1470, moonY=210;
+    const halo=ctx.createRadialGradient(moonX,moonY,15,moonX,moonY,195);
+    halo.addColorStop(0,"rgba(255,243,196,.92)"); halo.addColorStop(.35,"rgba(255,214,122,.28)"); halo.addColorStop(1,"rgba(255,214,122,0)");
+    ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(moonX,moonY,195,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX,moonY,62,0,Math.PI*2); ctx.fillStyle="#fff6cf"; ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX-12,moonY-8,52,0,Math.PI*2); ctx.fillStyle="rgba(240,220,150,.35)"; ctx.fill();
+
+    if(currentWorld==="meteor_sky"){
+      for(const m of meteors){
+        m.x+=m.speed; m.y+=m.speed*.52;
+        if(m.x>1960||m.y>690){ m.x=180+Math.random()*980; m.y=45+Math.random()*210; }
+        const streak=ctx.createLinearGradient(m.x,m.y,m.x-m.len,m.y-m.len*.52);
+        streak.addColorStop(0,"rgba(255,245,190,.95)"); streak.addColorStop(1,"rgba(255,210,110,0)");
+        ctx.strokeStyle=streak; ctx.lineWidth=3.6; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(m.x-m.len,m.y-m.len*.52); ctx.stroke();
+      }
+    }
+    const drift=Math.sin(nowSec*.25)*15;
+    if(currentWorld==="rocky_dusk"){
+      drawMountainRidge([[0,705],[360,510+drift*.4],[780,645],[1260,480-drift*.4],[1680,615],[1920,540]],"#3b2722","#120b09");
+      drawMountainRidge([[0,810],[465,645],[960,772],[1470,622],[1920,742]],"#241613","#090504");
+    } else if(currentWorld==="valley_river"){
+      drawMountainRidge([[0,690],[390,518+drift*.4],[870,638],[1365,495-drift*.4],[1920,622]],"#183a47","#07141a");
+      drawMountainRidge([[0,802],[480,675],[1005,780],[1530,660],[1920,765]],"#0f2924","#040f0d");
+      const waterGrad=ctx.createLinearGradient(0,780,0,1080);
+      waterGrad.addColorStop(0,"rgba(38,130,148,.38)"); waterGrad.addColorStop(1,"rgba(5,22,28,.94)");
+      ctx.fillStyle=waterGrad; ctx.fillRect(0,788,1920,292);
+      ctx.strokeStyle="rgba(186,230,253,.24)"; ctx.lineWidth=2.2;
+      for(let r=0;r<20;r++){
+        const ry=818+r*14; const rx=210+((nowSec*42+r*98)%1350);
+        ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx+142,ry); ctx.stroke();
+      }
+      // Moon reflection
+      const refl=ctx.createLinearGradient(1470,790,1470,1080);
+      refl.addColorStop(0,"rgba(255,230,150,.35)"); refl.addColorStop(1,"rgba(255,230,150,0)");
+      ctx.fillStyle=refl; ctx.fillRect(1390,790,160,290);
+    } else {
+      drawMountainRidge([[0,698],[375,502+drift*.4],[840,638],[1335,488-drift*.4],[1920,615]],"#1c2e4a","#080e1a");
+      drawMountainRidge([[0,810],[450,660],[975,788],[1500,645],[1920,772]],"#101b2e","#04070e");
+    }
+  }
+
+  function loop(nowMs){
+    const nowSec=nowMs/1000; drawScene(nowSec);
+    if(isPlaying){
+      const elapsedSec=(Date.now()-playbackStartMs)/1000;
+      const pct=Math.min(100,(elapsedSec/totalSec)*100);
+      progressBar.style.width=pct+"%";
+      let foundIndex=-1;
+      for(let i=0;i<cues.length;i++){ if(elapsedSec>=cues[i].start && elapsedSec<cues[i].end){ foundIndex=i; break; } }
+      if(foundIndex!==-1 && foundIndex!==activeCueIndex) applyCue(foundIndex);
+      else if(elapsedSec>=totalSec){ isPlaying=false; started=false; progressBar.style.width="100%"; startBtn.textContent="↻ Replay"; }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function togglePlayback(){
+    if(!started){
+      clearWordTimers(); progressBar.style.width="0%"; activeCueIndex=-1;
+      playbackStartMs=Date.now(); isPlaying=true; started=true;
+      startBtn.textContent="⏸ Pause"; applyCue(0); return;
+    }
+    if(isPlaying){ isPlaying=false; pausedAt=(Date.now()-playbackStartMs)/1000; startBtn.textContent=
