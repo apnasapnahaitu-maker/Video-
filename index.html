@@ -3,498 +3,408 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineSync Studio | HTML Animation & Audio Previewer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <title>CineSync Studio Pro — Video & Audio Merger</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-main: #090d16;
-      --bg-card: #111827;
-      --bg-input: #060911;
-      --accent-primary: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.4);
-      --accent-secondary: #8b5cf6;
-      --success: #10b981;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: #1e293b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-main);
-      background-image: 
-        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
-      color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.6;
-      padding: 16px;
+      background: #070b14;
+      color: #f8fafc;
+      font-family: 'Poppins', sans-serif;
+      padding: 14px;
       min-height: 100vh;
     }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    header {
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .header {
       text-align: center;
-      padding: 24px 12px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border-color);
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
     }
-
-    .brand-badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
+    .header h1 { font-size: 1.45rem; color: #60a5fa; }
+    .header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
 
     .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background: #111827;
+      border: 1px solid #1f2937;
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      padding: 16px;
+      margin-bottom: 16px;
     }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #e2e8f0;
     }
-
-    .step-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      margin-top: 10px;
     }
-
-    .step-num {
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-      color: white;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .btn-clear {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-clear:hover {
-      color: #f87171;
-      border-color: #f87171;
-    }
-
-    textarea {
+    input[type="text"], input[type="url"], input[type="file"], select, textarea {
       width: 100%;
-      height: 160px;
-      background-color: var(--bg-input);
-      color: #38bdf8;
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      font-family: 'Fira Code', monospace;
+      padding: 10px 12px;
+      background: #090d16;
+      border: 1px solid #283548;
+      border-radius: 10px;
+      color: #f8fafc;
       font-size: 0.85rem;
-      resize: vertical;
       outline: none;
-      transition: border-color 0.2s;
     }
+    textarea { min-height: 90px; font-family: monospace; color: #7dd3fc; }
 
-    textarea:focus {
-      border-color: var(--accent-primary);
-    }
-
-    .tabs {
+    .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-top: 10px;
     }
-
-    .tab-btn {
-      padding: 10px;
-      background-color: var(--bg-input);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
+    button {
+      padding: 11px 14px;
+      border: none;
       border-radius: 10px;
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: all 0.2s;
     }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
 
-    .tab-btn.active {
-      background-color: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border-color: var(--accent-primary);
-    }
-
-    .input-box {
-      background-color: var(--bg-input);
-      border: 1px dashed #334155;
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-    }
-
-    input[type="file"] {
-      width: 100%;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    input[type="file"]::file-selector-button {
-      background: var(--accent-primary);
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      margin-right: 12px;
-      cursor: pointer;
-    }
-
-    input[type="url"] {
-      width: 100%;
-      padding: 12px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      color: var(--text-main);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input[type="url"]:focus {
-      border-color: var(--accent-primary);
-    }
-
-    .helper-text {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 8px;
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn-play {
-      width: 100%;
-      padding: 14px 20px;
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-      color: white;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 15px var(--accent-glow);
-      transition: transform 0.15s, opacity 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-play:active {
-      transform: scale(0.98);
-    }
-
-    .btn-fullscreen {
-      padding: 14px 16px;
-      background-color: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      padding: 8px 12px;
-      background: var(--bg-input);
-      border-radius: 8px;
-    }
-
-    .status-dot {
-      height: 8px;
-      width: 8px;
-      background-color: var(--success);
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 6px;
-    }
-
-    audio {
-      width: 100%;
-      height: 40px;
-      margin-bottom: 14px;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .preview-wrapper {
+    .stage-box {
+      position: relative;
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 540px;
-      background-color: #ffffff;
-      border-radius: 12px;
+      max-height: 620px;
+      margin: 12px auto;
+      background: #050814;
+      border-radius: 16px;
       overflow: hidden;
-      border: 2px solid var(--border-color);
-      position: relative;
+      border: 2px solid #2563eb;
     }
-
-    iframe {
+    .stage-box.landscape {
+      aspect-ratio: 16 / 9;
+      max-height: 360px;
+    }
+    video.bg-video, canvas.fx-canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      border: none;
-      display: block;
+      object-fit: cover;
     }
+    video.bg-video { z-index: 1; }
+    canvas.fx-canvas { z-index: 2; pointer-events: none; }
 
-    .ratio-toggle {
+    .overlay-ui {
+      position: relative;
+      z-index: 3;
+      height: 100%;
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.15) 45%, rgba(0,0,0,0.75));
     }
-
-    .ratio-btn {
-      flex: 1;
-      padding: 6px;
-      font-size: 0.78rem;
-      background: var(--bg-input);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      cursor: pointer;
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-
-    .ratio-btn.active {
-      border-color: var(--accent-primary);
-      color: var(--text-main);
+    .pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
     }
-
-    footer {
+    .caption-card {
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 12px;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      margin-top: 24px;
-      padding-bottom: 20px;
     }
+    .ar { font-family: 'Amiri', serif; font-size: 1.45rem; color: #fde047; direction: rtl; }
+    .rar { font-size: 0.82rem; color: #67e8f9; margin-top: 4px; }
+    .en { font-size: 0.8rem; color: #c4b5fd; margin-top: 4px; }
+    .rur { font-size: 0.82rem; color: #86efac; margin-top: 4px; }
+
+    .status {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: #090d16;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      border: 1px solid #1e293b;
+    }
+    #downloadArea { margin-top: 10px; }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <header>
-      <span class="brand-badge">Creator Suite v2.0</span>
-      <h1>CineSync Studio</h1>
-      <p>Combine HTML5 Animations with Custom Audio Tracks</p>
-    </header>
-
-    <!-- Step 1: HTML Code -->
-    <div class="card">
-      <div class="card-header">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span>Paste Animation / HTML Code</span>
-        </div>
-        <button class="btn-clear" onclick="clearCode()">Clear</button>
-      </div>
-      <textarea id="htmlCode" placeholder="<!-- Paste your complete HTML, CSS, or JS animation code here -->"></textarea>
-    </div>
-
-    <!-- Step 2: Audio Selection -->
-    <div class="card">
-      <div class="card-header">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span>Select Audio Track</span>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button id="tabFile" class="tab-btn active" onclick="switchTab('file')">📁 Device File</button>
-        <button id="tabUrl" class="tab-btn" onclick="switchTab('url')">🔗 Audio URL</button>
-      </div>
-
-      <div id="fileSection" class="input-box">
-        <input type="file" id="audioFile" accept="audio/*" />
-        <div class="helper-text">Supports MP3, WAV, M4A, and OGG formats</div>
-      </div>
-
-      <div id="urlSection" class="input-box" style="display: none;">
-        <input type="url" id="audioUrl" placeholder="https://example.com/track.mp3" />
-        <div class="helper-text">Paste a direct link to an audio file</div>
-      </div>
-    </div>
-
-    <!-- Step 3: Preview -->
-    <div class="card">
-      <div class="card-header">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span>Live Preview & Sync</span>
-        </div>
-      </div>
-
-      <div class="ratio-toggle">
-        <button class="ratio-btn active" id="btnPortrait" onclick="setRatio('9/16')">📱 Shorts / TikTok (9:16)</button>
-        <button class="ratio-btn" id="btnLandscape" onclick="setRatio('16/9')">🖥️ YouTube (16:9)</button>
-      </div>
-
-      <div class="action-row">
-        <button class="btn-play" onclick="runStudio()">▶ Run Animation & Audio</button>
-        <button class="btn-fullscreen" onclick="goFullscreen()" title="Fullscreen">⛶</button>
-      </div>
-
-      <div class="status-bar">
-        <span><span class="status-dot" id="statusDot"></span><span id="statusText">Ready to render</span></span>
-        <span id="audioStatus">No audio loaded</span>
-      </div>
-
-      <audio id="audioPlayer" controls></audio>
-
-      <div class="preview-wrapper" id="previewBox">
-        <iframe id="previewFrame"></iframe>
-      </div>
-    </div>
-
-    <footer>
-      CineSync Studio • Built for Mobile & Web Creators
-    </footer>
+<div class="wrap">
+  <div class="header">
+    <h1>CineSync Studio Pro</h1>
+    <p>Free Background Video + Starry Cartoon Overlay + Audio & Video Export</p>
   </div>
 
-  <script>
-    let currentMode = 'file';
+  <!-- 1. Free Video Source (Pexels API or Direct Video URL) -->
+  <div class="card">
+    <h2>1. Free Background Video (API or Direct Link)</h2>
+    <label>Pexels API Key (Optional — for free stock video search)</label>
+    <input type="text" id="pexelsKey" placeholder="Paste Pexels API Key here (optional)" />
 
-    function switchTab(mode) {
-      currentMode = mode;
-      document.getElementById('tabFile').classList.toggle('active', mode === 'file');
-      document.getElementById('tabUrl').classList.toggle('active', mode === 'url');
-      document.getElementById('fileSection').style.display = mode === 'file' ? 'block' : 'none';
-      document.getElementById('urlSection').style.display = mode === 'url' ? 'block' : 'none';
+    <div class="row">
+      <input type="text" id="pexelsQuery" value="night stars sky" placeholder="Search e.g. night stars sky" />
+      <button class="btn-blue" onclick="searchPexels()">🔍 Search Free Video</button>
+    </div>
+
+    <label>Direct MP4 Video URL (or pick from search results)</label>
+    <input type="url" id="bgVideoUrl" placeholder="https://...mp4 (leave empty for starry night animation)" />
+    <select id="videoResults" onchange="selectVideoResult()" style="margin-top:8px; display:none;"></select>
+  </div>
+
+  <!-- 2. Audio & Custom HTML/Captions -->
+  <div class="card">
+    <h2>2. Audio Track & Captions</h2>
+    <label>Select Audio File (MP3 / WAV / M4A)</label>
+    <input type="file" id="audioFile" accept="audio/*" />
+
+    <label>Custom HTML / Notes (Optional)</label>
+    <textarea id="customHtml" placeholder="Optional custom note or HTML snippet..."></textarea>
+  </div>
+
+  <!-- 3. Preview, Record & Download -->
+  <div class="card">
+    <h2>3. Preview, Merge & Download Video</h2>
+    <div class="row">
+      <button class="btn-dark" onclick="setAspect('9/16')">📱 9:16 Shorts</button>
+      <button class="btn-dark" onclick="setAspect('16/9')">🖥️ 16:9 YouTube</button>
+    </div>
+
+    <div class="row">
+      <button class="btn-blue" onclick="startPreview()">▶ Play Preview</button>
+      <button class="btn-green" id="recBtn" onclick="toggleRecord()">⏺ Record & Merge</button>
+    </div>
+
+    <div class="status" id="statusBox">Status: Ready</div>
+    <div id="downloadArea"></div>
+
+    <div class="stage-box" id="stageBox">
+      <video class="bg-video" id="bgVideo" loop muted playsinline crossorigin="anonymous"></video>
+      <canvas class="fx-canvas" id="fxCanvas"></canvas>
+
+      <div class="overlay-ui">
+        <div class="top-controls">
+          <span class="pill">🌙 Surah Al-Falaq</span>
+          <div>
+            <button class="btn-dark" style="padding:5px 9px;" onclick="prevLine()">◀</button>
+            <button class="btn-dark" style="padding:5px 9px;" onclick="nextLine()">▶</button>
+          </div>
+        </div>
+
+        <div class="caption-card">
+          <div class="ar" id="cAr"></div>
+          <div class="rar" id="cRar"></div>
+          <div class="en" id="cEn"></div>
+          <div class="rur" id="cRur"></div>
+        </div>
+      </div>
+    </div>
+
+    <audio id="audioEl" controls style="width:100%; margin-top:10px;"></audio>
+  </div>
+</div>
+
+<script>
+  const lines = [
+    { ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", rar: "Bismillahir-Rahmanir-Rahim", en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", rur: "Allah ke naam se shuru jo nihayat meherban, hamesha reham farmane wala hai." },
+    { ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", rar: "Qul a'udhu bi rabbil-falaq", en: "Say, 'I seek refuge in the Lord of daybreak'", rur: "Aap keh dijiye ke main subah ke Rab ki panah mangta hoon." },
+    { ar: "مِن شَرِّ مَا خَلَقَ", rar: "Min sharri ma khalaq", en: "From the evil of that which He created", rur: "Har us cheez ke shar se jo Us ne paida farmayi." },
+    { ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", rar: "Wa min sharri ghasiqin idha waqab", en: "And from the evil of darkness when it settles", rur: "Aur andheri raat ke shar se jab us ka andhera chha jaye." },
+    { ar: "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", rar: "Wa min sharrin-naffathati fil-'uqad", en: "And from the evil of the blowers in knots", rur: "Aur girhon mein phoonk marne walon ke shar se." },
+    { ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", rar: "Wa min sharri hasidin idha hasad", en: "And from the evil of an envier when he envies.", rur: "Aur har hasad karne wale ke shar se jab woh hasad kare." }
+  ];
+
+  let idx = 0, recorder = null, chunks = [], isRecording = false;
+
+  function renderLine() {
+    const item = lines[idx];
+    document.getElementById('cAr').innerText = item.ar;
+    document.getElementById('cRar').innerText = item.rar;
+    document.getElementById('cEn').innerText = item.en;
+    document.getElementById('cRur').innerText = item.rur;
+  }
+  function nextLine() { idx = (idx + 1) % lines.length; renderLine(); }
+  function prevLine() { idx = (idx - 1 + lines.length) % lines.length; renderLine(); }
+  renderLine();
+  setInterval(() => { if (!isRecording) nextLine(); }, 6500);
+
+  function setAspect(ratio) {
+    const box = document.getElementById('stageBox');
+    if (ratio === '16/9') box.classList.add('landscape');
+    else box.classList.remove('landscape');
+    resizeCanvas();
+  }
+
+  async function searchPexels() {
+    const key = document.getElementById('pexelsKey').value.trim();
+    const q = document.getElementById('pexelsQuery').value.trim() || 'night sky';
+    const status = document.getElementById('statusBox');
+    if (!key) {
+      status.innerText = 'Status: Enter a Pexels API Key or paste a direct MP4 video URL.';
+      return;
     }
-
-    function setRatio(ratio) {
-      const box = document.getElementById('previewBox');
-      box.style.aspectRatio = ratio;
-      box.style.maxHeight = ratio === '9/16' ? '540px' : '320px';
-      document.getElementById('btnPortrait').classList.toggle('active', ratio === '9/16');
-      document.getElementById('btnLandscape').classList.toggle('active', ratio === '16/9');
-    }
-
-    function clearCode() {
-      document.getElementById('htmlCode').value = '';
-      document.getElementById('statusText').innerText = 'Editor cleared';
-    }
-
-    function runStudio() {
-      const code = document.getElementById('htmlCode').value;
-      const frame = document.getElementById('previewFrame');
-      const player = document.getElementById('audioPlayer');
-      const statusText = document.getElementById('statusText');
-      const audioStatus = document.getElementById('audioStatus');
-
-      if (!code.trim()) {
-        statusText.innerText = 'Please paste some HTML code first!';
-        return;
-      }
-
-      // Render HTML in iframe
-      frame.srcdoc = code;
-      statusText.innerText = 'Animation running';
-
-      // Handle Audio
-      if (currentMode === 'file') {
-        const fileInput = document.getElementById('audioFile');
-        if (fileInput.files && fileInput.files[0]) {
-          const file = fileInput.files[0];
-          const objectUrl = URL.createObjectURL(file);
-          player.src = objectUrl;
-          player.style.display = 'block';
-          player.play();
-          audioStatus.innerText = 'Playing: ' + file.name.slice(0, 18) + '...';
-        } else {
-          audioStatus.innerText = 'No file selected';
+    status.innerText = 'Status: Searching Pexels videos...';
+    try {
+      const res = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=5`, {
+        headers: { Authorization: key }
+      });
+      const data = await res.json();
+      const sel = document.getElementById('videoResults');
+      sel.innerHTML = '';
+      (data.videos || []).forEach((v, i) => {
+        const file = (v.video_files || []).find(f => f.link && f.link.endsWith('.mp4')) || v.video_files[0];
+        if (file) {
+          const opt = document.createElement('option');
+          opt.value = file.link;
+          opt.text = `Video ${i + 1} (${file.width}x${file.height})`;
+          sel.appendChild(opt);
         }
+      });
+      if (sel.options.length > 0) {
+        sel.style.display = 'block';
+        document.getElementById('bgVideoUrl').value = sel.value;
+        status.innerText = 'Status: Free videos loaded. Click Play Preview.';
       } else {
-        const urlInput = document.getElementById('audioUrl').value.trim();
-        if (urlInput) {
-          player.src = urlInput;
-          player.style.display = 'block';
-          player.play();
-          audioStatus.innerText = 'Streaming URL audio';
-        } else {
-          audioStatus.innerText = 'No URL entered';
+        status.innerText = 'Status: No videos found for this search.';
+      }
+    } catch (e) {
+      status.innerText = 'Status: Error fetching Pexels videos.';
+    }
+  }
+
+  function selectVideoResult() {
+    document.getElementById('bgVideoUrl').value = document.getElementById('videoResults').value;
+  }
+
+  function loadMedia() {
+    const vUrl = document.getElementById('bgVideoUrl').value.trim();
+    const bgVideo = document.getElementById('bgVideo');
+    if (vUrl) {
+      bgVideo.src = vUrl;
+      bgVideo.style.display = 'block';
+      bgVideo.play().catch(() => {});
+    } else {
+      bgVideo.removeAttribute('src');
+      bgVideo.style.display = 'none';
+    }
+
+    const fileInput = document.getElementById('audioFile');
+    const audioEl = document.getElementById('audioEl');
+    if (fileInput.files && fileInput.files[0]) {
+      audioEl.src = URL.createObjectURL(fileInput.files[0]);
+      audioEl.play().catch(() => {});
+    }
+  }
+
+  function startPreview() {
+    loadMedia();
+    document.getElementById('statusBox').innerText = 'Status: Preview playing.';
+  }
+
+  // Stars & Moon Canvas
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resizeCanvas() {
+    canvas.width = canvas.clientWidth || 360;
+    canvas.height = canvas.clientHeight || 600;
+    stars = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * (canvas.height * 0.75),
+      r: Math.random() * 2 + 0.8,
+      p: Math.random() * 6.28
+    }));
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function drawFX() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const hasBgVideo = !!document.getElementById('bgVideo').getAttribute('src');
+    if (!hasBgVideo) {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, '#040714');
+      g.addColorStop(1, '#132246');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    for (const s of stars) {
+      s.p += 0.04;
+      const a = 0.3 + 0.7 * Math.abs(Math.sin(s.p));
+      ctx.fillStyle = `rgba(255,250,210,${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Moon
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(canvas.width * 0.82, canvas.height * 0.14, 24, 0, Math.PI * 2);
+    ctx.fill();
+    requestAnimationFrame(drawFX);
+  }
+  drawFX();
+
+  function toggleRecord() {
+    const status = document.getElementById('statusBox');
+    const dlArea = document.getElementById('downloadArea');
+    const recBtn = document.getElementById('recBtn');
+
+    if (!isRecording) {
+      loadMedia();
+      try {
+        const stream = canvas.captureStream(30);
+        const audioEl = document.getElementById('audioEl');
+        if (audioEl.src) {
+          const actx = new (window.AudioContext || window.webkitAudioContext)();
+          const srcNode = actx.createMediaElementSource(audioEl);
+          const dest = actx.createMediaStreamDestination();
+          srcNode.connect(dest);
+          srcNode.connect(actx.destination);
+          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
         }
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          dlArea.innerHTML = `<a href="${url}" download="cinesync-video.webm" style="display:inline-block;padding:10px 14px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:600;">⬇ Download Merged Video</a>`;
+          status.innerText = 'Status: Recording finished. Download link ready!';
+        };
+        recorder.start();
+        isRecording = true;
+        recBtn.innerText = '⏹ Stop & Save';
+        status.innerText = 'Status: Recording animation + audio...';
+      } catch (err) {
+        status.innerText = 'Status: Browser blocked recording/CORS. Use screen recorder or direct CORS-enabled video.';
       }
+    } else {
+      recorder.stop();
+      isRecording = false;
+      recBtn.innerText = '⏺ Record & Merge';
     }
-
-    function goFullscreen() {
-      const box = document.getElementById('previewBox');
-      if (box.requestFullscreen) {
-        box.requestFullscreen();
-      } else if (box.webkitRequestFullscreen) {
-        box.webkitRequestFullscreen();
-      }
-    }
-  </script>
-
+  }
+</script>
 </body>
 </html>
