@@ -78,7 +78,7 @@ iframe{position:absolute;left:0;top:0;border:none;background:#000;transform-orig
    <button class="choice-btn active" id="btnAudioOn" onclick="setAudioEnabled(true)">🔊 Audio ON</button>
    <button class="choice-btn" id="btnAudioOff" onclick="setAudioEnabled(false)">🔇 Audio OFF</button>
   </div>
-  <div class="hint" id="audioOffHint" style="display:none">Audio OFF: the video is recorded silently. Press "Finish & Show Download" when your animation is done.</div>
+  <div class="hint" id="audioOffHint" style="display:none">Audio OFF (or no file chosen): the video is recorded silently. Press "Finish & Show Download" when your animation is done.</div>
 
   <div id="audioOnWrap">
    <label>Audio Source</label>
@@ -434,28 +434,25 @@ async function startMedia(stream,audioMode,myToken){
 
 /* ---------- Code detection ---------- */
 function isHtmlLike(c){
- return /^\s*<(!doctype|html|head|body|div|canvas|style|script|svg|section|main|h[1-6]|p|span|img|button|link|meta|title)\b/i.test(c)||
-        /<\/(html|body|div|script|style|canvas|svg|p|span|h[1-6])>/i.test(c);
+ return /^\s*<(!doctype|html|head|body|div|canvas|style|script|svg|section|main|h[1-6]|p|span|img|button|link|meta|title)\b/i.test(c);
 }
 
 function normalizeHtml(c){
- if(isHtmlLike(c)) return c;
+ if(isHtmlLike(c)||/<html[\s>]|<body[\s>]|<script[\s>]/i.test(c)) return c;
  // Plain JavaScript pasted into HTML mode: give it a full-size page with a canvas
- return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><canvas id="canvas"></canvas><script>\n'+c+'\n<\/script></body></html>';
+ return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><canvas id="canvas"></canvas><scr'+'ipt>\n'+c+'\n</scr'+'ipt></body></html>';
 }
 
 /* ---------- Generate ---------- */
 async function generateVideo(){
  let engine=$('engineSelect').value;
  const code=$('codeBox').value;
- const audioMode=audioEnabled?$('audioSourceMode').value:'none';
+ const audioOn=$('btnAudioOn').classList.contains('active');
  const file=$('audioFile').files&&$('audioFile').files[0];
+ let audioMode=audioOn?$('audioSourceMode').value:'none';
 
  if(!code.trim()){alert('Please paste some code first.');return}
- if(audioMode==='file'&&!file){
-  alert('Please choose an audio file, or switch Audio to OFF.');
-  return;
- }
+ if(audioMode==='file'&&!file) audioMode='none';   // no file chosen: just record without audio
 
  // Full HTML pasted into a canvas engine -> switch to the HTML engine automatically
  if(engine!=='html'&&isHtmlLike(code)){
@@ -498,6 +495,4 @@ function loadPyodideLib(){
  if(window.loadPyodide) return Promise.resolve();
  return new Promise((res,rej)=>{
   const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
-  s.onload=res;
-  s.o
+  s.src='https://cdn.jsdelivr.net/pyodide/v0.26.2/full/p
