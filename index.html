@@ -11,228 +11,92 @@
       --border: rgba(99, 102, 241, 0.35);
       --accent: #6366f1;
       --accent-2: #06b6d4;
-      --success: #10b981;
       --danger: #dc2626;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       background:
         radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 40%),
         radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 45%),
         var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       padding: 14px;
       min-height: 100vh;
     }
-
     .wrap { max-width: 660px; margin: 0 auto; }
-
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      backdrop-filter: blur(10px);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 14px; margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     }
-
     .brand {
-      font-weight: 800;
-      font-size: 0.98rem;
+      font-weight: 800; font-size: 0.98rem;
       background: linear-gradient(90deg, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
-
     .top-actions { display: flex; gap: 8px; }
-
     .btn-sm {
-      padding: 8px 13px;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.8rem;
-      transition: all 0.15s ease;
+      padding: 8px 13px; background: #1e293b; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px; cursor: pointer;
+      font-weight: 700; font-size: 0.8rem;
     }
-
-    .btn-sm:hover { border-color: var(--accent-2); }
-
-    .btn-sm.copy {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border: none;
-      color: #fff;
-    }
-
-    .btn-sm.copied {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-    }
+    .btn-sm.copy { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
+    .btn-sm.copied { background: linear-gradient(135deg, #0284c7, #38bdf8); }
 
     .screen {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      animation: fadeIn 0.22s ease;
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
     }
-
     .screen.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     h2 { font-size: 1.1rem; color: #e2e8f0; margin-bottom: 6px; }
-
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
+    label { display: block; margin: 14px 0 6px; color: var(--muted); font-size: .86rem; font-weight: 600; }
     textarea, select, input[type="file"], input[type="number"] {
-      width: 100%;
-      padding: 11px 12px;
-      background: #030712;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
-      outline: none;
+      width: 100%; padding: 11px 12px; background: #030712; border: 1px solid #334155;
+      border-radius: 10px; color: #fff; font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: .85rem; outline: none;
     }
-
-    textarea:focus, select:focus, input[type="file"]:focus, input[type="number"]:focus {
-      border-color: var(--accent-2);
-    }
-
     textarea { min-height: 195px; resize: vertical; line-height: 1.45; color: #7dd3fc; }
-
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
     .choice-btn {
-      padding: 11px;
-      background: #030712;
-      border: 1px solid #334155;
-      color: var(--muted);
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.85rem;
+      padding: 11px; background: #030712; border: 1px solid #334155; color: var(--muted);
+      border-radius: 10px; cursor: pointer; font-weight: 700; font-size: .85rem;
     }
-
     .choice-btn.active {
-      color: #fff;
-      border-color: #818cf8;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(6, 182, 212, 0.2));
+      color: #fff; border-color: #818cf8;
+      background: linear-gradient(135deg, rgba(99,102,241,.35), rgba(6,182,212,.2));
     }
-
-    .btn-main {
-      width: 100%;
-      padding: 15px;
-      margin-top: 18px;
-      background: linear-gradient(135deg, #4f46e5, #06b6d4);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.98rem;
-      cursor: pointer;
+    .btn-main, .btn-stop, .btn-back, .dl-btn, .share-btn {
+      display: block; width: 100%; border: none; border-radius: 12px; cursor: pointer;
+      font-weight: 800; text-align: center; text-decoration: none;
     }
-
-    .btn-stop {
-      width: 100%;
-      padding: 14px;
-      margin-top: 14px;
-      background: var(--danger);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .btn-back {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
+    .btn-main { padding: 15px; margin-top: 18px; background: linear-gradient(135deg,#4f46e5,#06b6d4); color: #fff; font-size: .98rem; }
+    .btn-stop { padding: 14px; margin-top: 14px; background: var(--danger); color: #fff; font-size: .95rem; }
+    .btn-back { padding: 12px; margin-top: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; font-size: .9rem; font-weight: 700; }
+    .dl-btn { padding: 15px; margin-top: 14px; background: linear-gradient(135deg,#059669,#10b981); color: #fff; font-size: 1rem; }
+    .share-btn { padding: 12px; margin-top: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; font-size: .9rem; }
 
     .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 520px;
-      margin: 14px auto 0;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 520px;
+      margin: 14px auto 0; background: #000; border-radius: 12px; overflow: hidden;
       border: 1px solid #334155;
     }
-
     .stage.landscape { aspect-ratio: 16 / 9; max-height: 310px; }
-
-    canvas, iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: none;
+    .stage canvas, .stage iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block;
     }
-
+    .stage iframe { background: #fff; }
+    #result { display: none; margin-top: 14px; }
+    #result video { width: 100%; max-height: 520px; border-radius: 12px; background: #000; border: 1px solid #334155; }
     .status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #030712;
-      border-left: 4px solid var(--accent-2);
-      border-radius: 8px;
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      word-break: break-word;
+      margin-top: 10px; padding: 10px 12px; background: #030712;
+      border-left: 4px solid var(--accent-2); border-radius: 8px;
+      font-size: .86rem; color: #cbd5e1; word-break: break-word;
     }
-
-    .dl-btn {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      margin-top: 14px;
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      text-align: center;
-      text-decoration: none;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .note {
-      font-size: 0.76rem;
-      color: #64748b;
-      margin-top: 5px;
-    }
+    .status.err { border-left-color: var(--danger); color: #fecaca; }
+    .note { font-size: .76rem; color: #64748b; margin-top: 5px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -241,7 +105,7 @@
   <div class="topbar">
     <div class="brand">✦ Universal Code Studio</div>
     <div class="top-actions">
-      <button class="btn-sm" id="refreshBtn" onclick="initApp()">↻ Refresh</button>
+      <button class="btn-sm" id="refreshBtn" onclick="resetAll()">↻ Reset</button>
       <button class="btn-sm copy" id="copyBtn" onclick="copyFullCode()">📋 Copy Code</button>
     </div>
   </div>
@@ -265,7 +129,7 @@
 
     <label>Paste Your Code</label>
     <textarea id="code" placeholder="Paste your code here..."></textarea>
-    <div class="note">Canvas gets: ctx, width, height, time (Python: def draw(ctx, width, height, time): or direct lines).</div>
+    <div class="note">JS/Python mode: ctx, width, height, time मिलते हैं (Python: def draw(ctx, width, height, time):). HTML mode: पेज में जो सबसे बड़ा &lt;canvas&gt; होगा वही रिकॉर्ड होगा; canvas न हो तो पेज का स्नैपशॉट रिकॉर्ड होगा।</div>
 
     <label>Audio Source</label>
     <select id="audioMode" onchange="toggleAudioMode()">
@@ -277,11 +141,12 @@
     <div id="fileWrap">
       <label>Choose Audio File</label>
       <input type="file" id="audioFile" accept="audio/*" />
+      <div class="note">वीडियो की लंबाई = ऑडियो की लंबाई।</div>
     </div>
 
-    <div id="synthWrap" style="display:none;">
+    <div id="durWrap" style="display:none;">
       <label>Duration (Seconds)</label>
-      <input type="number" id="synthSec" value="15" min="2" max="300" />
+      <input type="number" id="durSec" value="15" min="2" max="600" />
     </div>
 
     <button type="button" class="btn-main" onclick="startGeneration()">🚀 Generate</button>
@@ -297,47 +162,82 @@
       <iframe id="iframe" style="display:none;"></iframe>
     </div>
 
-    <div id="dlArea"></div>
+    <button type="button" class="btn-stop" id="stopBtn" onclick="stopRecording()">⏹ Stop & Show Download</button>
 
-    <button type="button" class="btn-stop" id="stopBtn" onclick="stopRecordingManually()">⏹ Stop & Show Download</button>
-    <button type="button" class="btn-back" onclick="initApp()">⬅ Back to Code</button>
+    <div id="result">
+      <video id="resultVideo" controls playsinline></video>
+      <a id="dlLink" class="dl-btn" href="#" download="studio-video.webm">⬇ Download Video</a>
+      <button type="button" class="share-btn" id="shareBtn" style="display:none;" onclick="shareVideo()">📤 Share / Save</button>
+    </div>
+
+    <button type="button" class="btn-back" onclick="backToCode()">⬅ Back to Code</button>
   </div>
 </div>
 
-<audio id="audioEl" style="display:none;"></audio>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+<audio id="audioEl" style="display:none;" playsinline></audio>
 
 <script>
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
   const iframe = document.getElementById('iframe');
   const audioEl = document.getElementById('audioEl');
+  const $ = (id) => document.getElementById(id);
 
+  const SIZES = { '9/16': [720, 1280], '16/9': [1280, 720] };
   let ratio = '9/16';
+
   let pyodide = null;
   let pyDrawFn = null;
   let jsDrawFn = null;
+
+  let session = 0;          // हर नए run की id, पुराने callbacks को रोकने के लिए
   let recorder = null;
   let chunks = [];
-  let animId = null;
   let isRecording = false;
-  let finalized = false;
+  let animId = null;
   let synthTimer = null;
-  let synthStopTimeout = null;
+  let stopTimer = null;
+  let domTimer = null;
+  let domImg = null;
+  let wakeLock = null;
+  let resultUrl = null;
+  let resultBlob = null;
+  let resultExt = 'webm';
 
-  let audioCtx = null;
-  let fileSource = null;
-  let destNode = null;
+  let audioCtx = null, destNode = null, fileSource = null;
+
+  /* ---------- helpers ---------- */
+  function setStatus(msg, isErr) {
+    const el = $('status');
+    el.textContent = 'Status: ' + msg;
+    el.classList.toggle('err', !!isErr);
+  }
+
+  function setRatio(r) {
+    ratio = r;
+    const [w, h] = SIZES[r];
+    canvas.width = w;
+    canvas.height = h;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    $('stage').classList.toggle('landscape', r === '16/9');
+    $('bR916').classList.toggle('active', r === '9/16');
+    $('bR169').classList.toggle('active', r === '16/9');
+  }
+
+  function toggleAudioMode() {
+    const m = $('audioMode').value;
+    $('fileWrap').style.display = m === 'file' ? 'block' : 'none';
+    $('durWrap').style.display = m === 'file' ? 'none' : 'block';
+  }
 
   function ensureAudioContext() {
     if (!audioCtx) {
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioCtor();
+      const C = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new C();
       destNode = audioCtx.createMediaStreamDestination();
     }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   }
 
   function attachAudioFileToGraph() {
@@ -349,18 +249,115 @@
     }
   }
 
-  function startSoftSynth(seconds) {
-    ensureAudioContext();
-    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
-    let idx = 0;
+  async function lockScreen() {
+    try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function unlockScreen() {
+    try { if (wakeLock) wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
 
-    function tickNote() {
-      if (!isRecording || !audioCtx || !destNode) return;
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = res;
+      s.onerror = () => rej(new Error('Script load failed (इंटरनेट चेक करें): ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- copy code ---------- */
+  async function copyFullCode() {
+    const btn = $('copyBtn');
+    let text;
+    try {
+      const r = await fetch(location.href, { cache: 'no-store' });
+      text = await r.text();
+      if (!text || text.length < 500) throw new Error('short');
+    } catch (e) {
+      text = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+    const done = () => {
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '📋 Copy Code'; btn.classList.remove('copied'); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); cb();
+  }
+
+  /* ---------- cleanup / navigation ---------- */
+  function clearTimers() {
+    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+    if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+    if (domTimer) { clearInterval(domTimer); domTimer = null; }
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  }
+
+  // बिना download दिखाए सब कुछ रोक देता है
+  function hardStop() {
+    session++;
+    isRecording = false;
+    clearTimers();
+    audioEl.pause();
+    audioEl.onended = null;
+    unlockScreen();
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+      try { recorder.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    }
+    recorder = null;
+    chunks = [];
+    domImg = null;
+  }
+
+  function clearResult() {
+    $('result').style.display = 'none';
+    const v = $('resultVideo');
+    v.pause(); v.removeAttribute('src'); v.load();
+    if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }
+    resultBlob = null;
+  }
+
+  function backToCode() {
+    hardStop();
+    clearResult();
+    iframe.srcdoc = '';
+    iframe.style.display = 'none';
+    $('s2').classList.remove('active');
+    $('s1').classList.add('active');
+    setRatio(ratio);
+    setStatus('Ready');
+  }
+
+  function resetAll() {
+    if ($('code').value.trim() && !confirm('कोड और ऑडियो साफ़ कर दें?')) return;
+    backToCode();
+    $('code').value = '';
+    $('audioFile').value = '';
+  }
+
+  /* ---------- audio: soft synth ---------- */
+  function startSoftSynth(id) {
+    ensureAudioContext();
+    const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+    let idx = 0;
+    function tick() {
+      if (!isRecording || id !== session) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(notes[idx % notes.length], now);
+      osc.frequency.setValueAtTime(notes[idx++ % notes.length], now);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(0.07, now + 0.12);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
@@ -369,307 +366,161 @@
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + 1.1);
-      idx++;
     }
-
-    tickNote();
-    synthTimer = setInterval(tickNote, 1150);
-    synthStopTimeout = setTimeout(() => {
-      if (isRecording) stopRecordingManually();
-    }, seconds * 1000);
+    tick();
+    synthTimer = setInterval(tick, 1150);
   }
 
-  function clearSynthTimers() {
-    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-    if (synthStopTimeout) { clearTimeout(synthStopTimeout); synthStopTimeout = null; }
+  /* ---------- HTML mode helpers ---------- */
+  function drawContain(src, sw, sh) {
+    if (!sw || !sh) return;
+    const W = canvas.width, H = canvas.height;
+    const s = Math.min(W / sw, H / sh);
+    const dw = sw * s, dh = sh * s;
+    try { ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); } catch (e) {}
   }
 
-  function setStatus(msg) {
-    document.getElementById('status').textContent = 'Status: ' + msg;
-  }
-
-  function setRatio(r) {
-    ratio = r;
-    document.getElementById('stage').classList.toggle('landscape', r === '16/9');
-    document.getElementById('bR916').classList.toggle('active', r === '9/16');
-    document.getElementById('bR169').classList.toggle('active', r === '16/9');
-    resizeCanvas();
-  }
-
-  function resizeCanvas() {
-    const stage = document.getElementById('stage');
-    canvas.width = stage.clientWidth || 360;
-    canvas.height = stage.clientHeight || 640;
-  }
-
-  function toggleAudioMode() {
-    const m = document.getElementById('audioMode').value;
-    document.getElementById('fileWrap').style.display = m === 'file' ? 'block' : 'none';
-    document.getElementById('synthWrap').style.display = m === 'synth' ? 'block' : 'none';
-  }
-
-  function copyFullCode() {
-    const fullText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    const btn = document.getElementById('copyBtn');
-    const onDone = () => {
-      btn.textContent = '✓ Copied';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = '📋 Copy Code';
-        btn.classList.remove('copied');
-      }, 1800);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fullText).then(onDone).catch(() => fallbackCopy(fullText, onDone));
-    } else {
-      fallbackCopy(fullText, onDone);
-    }
-  }
-
-  function fallbackCopy(text, cb) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
-    cb();
-  }
-
-  function stopAll(keepDownload = false) {
-    isRecording = false;
-    clearSynthTimers();
-    cancelAnimationFrame(animId);
-    audioEl.pause();
-    audioEl.onended = null;
-    if (!keepDownload) {
-      document.getElementById('dlArea').innerHTML = '';
-    }
-    if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop(); } catch (e) {}
-    }
-  }
-
-  function initApp() {
-    stopAll(false);
-    document.getElementById('code').value = '';
-    document.getElementById('audioFile').value = '';
-    document.getElementById('stopBtn').style.display = 'none';
-    iframe.srcdoc = '';
-    document.getElementById('s2').classList.remove('active');
-    document.getElementById('s1').classList.add('active');
-    setRatio('9/16');
-    setStatus('Ready');
-  }
-
-  function stopRecordingManually() {
-    isRecording = false;
-    clearSynthTimers();
-    cancelAnimationFrame(animId);
-    audioEl.pause();
-    if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop(); } catch (e) { finalizeDownload(); }
-    } else {
-      finalizeDownload();
-    }
-  }
-
-  function finalizeDownload() {
-    if (finalized) return;
-    finalized = true;
-    cancelAnimationFrame(animId);
-    clearSynthTimers();
-    audioEl.pause();
-    document.getElementById('stopBtn').style.display = 'none';
-
-    const blob = new Blob(chunks, { type: 'video/webm' });
-    const url = URL.createObjectURL(blob);
-    document.getElementById('dlArea').innerHTML =
-      `<a href="${url}" download="studio-video.webm" class="dl-btn">⬇ Download Video</a>`;
-    setStatus('Completed! Download button is ready below.');
-  }
-
-  function renderHtmlIntoCanvas(htmlSource) {
-    // Extracts body text/styles or draws HTML visual summary onto canvas so recording always captures video frames
-    const tmp = document.createElement('div');
-    const styleMatch = htmlSource.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-    const bodyMatch = htmlSource.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-    const rawBody = bodyMatch ? bodyMatch[1] : htmlSource;
-    const cleanText = rawBody
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    let bgColor = '#070b18';
-    let fgColor = '#f8fafc';
-    if (styleMatch) {
-      const bgMatch = styleMatch[1].match(/background(?:-color)?\s*:\s*([^;}\s]+)/i);
-      const colMatch = styleMatch[1].match(/(?:^|[;\s{])color\s*:\s*([^;}\s]+)/i);
-      if (bgMatch) bgColor = bgMatch[1];
-      if (colMatch) fgColor = colMatch[1];
-    }
-
-    return function drawHtmlFrame(t) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle animated accent bar
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, '#6366f1');
-      grad.addColorStop(1, '#06b6d4');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, 5);
-
-      ctx.fillStyle = fgColor;
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 20px sans-serif';
-
-      const words = (cleanText || 'HTML Preview').split(' ');
-      const lines = [];
-      let line = '';
-      for (const word of words) {
-        const test = (line + ' ' + word).trim();
-        if (ctx.measureText(test).width > w - 36 && line) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
+  function cloneWithStyles(src, win) {
+    const dst = src.cloneNode(false);
+    if (src.nodeType === 1) {
+      const tag = src.tagName;
+      if (tag === 'CANVAS') {
+        const img = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+        try { img.setAttribute('src', src.toDataURL()); } catch (e) {}
+        img.setAttribute('style', 'width:' + src.clientWidth + 'px;height:' + src.clientHeight + 'px;');
+        return img;
       }
-      if (line) lines.push(line);
-
-      const startY = Math.max(60, h * 0.35 - (lines.length * 28) / 2);
-      lines.slice(0, 12).forEach((l, i) => {
-        ctx.fillText(l, w / 2, startY + i * 30 + Math.sin(t * 2 + i * 0.4) * 2);
-      });
-    };
+      const cs = win.getComputedStyle(src);
+      let s = '';
+      for (let i = 0; i < cs.length; i++) s += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+      dst.setAttribute('style', s);
+      for (const c of src.childNodes) {
+        if (c.nodeType === 1 && /^(SCRIPT|STYLE|LINK|META|TITLE|NOSCRIPT)$/i.test(c.tagName)) continue;
+        dst.appendChild(cloneWithStyles(c, win));
+      }
+    }
+    return dst;
   }
 
-  async function startGeneration() {
-    const engine = document.getElementById('engine').value;
-    const code = document.getElementById('code').value;
-    const audioMode = document.getElementById('audioMode').value;
-    const fileInput = document.getElementById('audioFile');
+  // canvas न मिलने पर: पेज का स्नैपशॉट (~7 fps)
+  function startDomSnapshotter(id) {
+    const win = iframe.contentWindow, doc = iframe.contentDocument;
+    if (!win || !doc || !doc.body) return;
+    let busy = false;
+    domTimer = setInterval(() => {
+      if (busy || id !== session || !isRecording) return;
+      if (doc.querySelector('canvas')) return;
+      busy = true;
+      try {
+        const cw = iframe.clientWidth, ch = iframe.clientHeight;
+        const root = cloneWithStyles(doc.body, win);
+        root.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+        const bg = win.getComputedStyle(doc.body).backgroundColor;
+        const hbg = win.getComputedStyle(doc.documentElement).backgroundColor;
+        const bgc = (bg && bg !== 'rgba(0, 0, 0, 0)') ? bg : (hbg && hbg !== 'rgba(0, 0, 0, 0)' ? hbg : '#ffffff');
+        const xml = new XMLSerializer().serializeToString(root);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + cw + '" height="' + ch + '">' +
+          '<rect width="100%" height="100%" fill="' + bgc + '"/>' +
+          '<foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
+        const img = new Image();
+        img.onload = () => { domImg = img; busy = false; };
+        img.onerror = () => { busy = false; };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      } catch (e) { busy = false; }
+    }, 140);
+  }
 
+  function drawHtmlFrame() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const doc = iframe.contentDocument;
+    if (doc) {
+      let best = null, area = 0;
+      doc.querySelectorAll('canvas').forEach(c => {
+        const a = c.width * c.height;
+        if (a > area) { area = a; best = c; }
+      });
+      if (best) { drawContain(best, best.width, best.height); return; }
+    }
+    if (domImg) drawContain(domImg, domImg.naturalWidth, domImg.naturalHeight);
+  }
+
+  /* ---------- main ---------- */
+  async function startGeneration() {
+    const engine = $('engine').value;
+    const code = $('code').value;
+    const audioMode = $('audioMode').value;
+    const fileInput = $('audioFile');
+
+    if (!code.trim()) { alert('पहले कोड paste करें।'); return; }
     if (audioMode === 'file' && (!fileInput.files || !fileInput.files[0])) {
-      alert('Please choose an audio file or switch Audio Source.');
+      alert('ऑडियो फ़ाइल चुनें या Audio Source बदलें।');
       return;
     }
 
-    stopAll(false);
-    finalized = false;
-    chunks = [];
-    jsDrawFn = null;
-    pyDrawFn = null;
+    hardStop();
+    clearResult();
+    const id = session;                       // hardStop ने session बढ़ाया है
+    ensureAudioContext();                     // user-gesture के अंदर ही audio unlock
+    lockScreen();
 
-    document.getElementById('s1').classList.remove('active');
-    document.getElementById('s2').classList.add('active');
-    document.getElementById('stopBtn').style.display = 'block';
-    resizeCanvas();
+    $('s1').classList.remove('active');
+    $('s2').classList.add('active');
+    $('stopBtn').style.display = 'block';
+    setRatio(ratio);
+    jsDrawFn = null; pyDrawFn = null;
 
-    let htmlFrameDrawer = null;
-
-    if (engine === 'html') {
-      iframe.style.display = 'block';
-      iframe.srcdoc = code;
-      htmlFrameDrawer = renderHtmlIntoCanvas(code);
-      setStatus('Compiling HTML & preparing recording...');
-    } else {
-      iframe.style.display = 'none';
-      iframe.srcdoc = '';
-      try {
+    try {
+      if (engine === 'html') {
+        canvas.style.display = 'none';
+        iframe.style.display = 'block';
+        setStatus('HTML लोड हो रहा है...');
+        await new Promise((resolve) => {
+          const t = setTimeout(resolve, 6000);
+          iframe.onload = () => { clearTimeout(t); resolve(); };
+          iframe.srcdoc = code;
+        });
+        if (id !== session) return;
+      } else {
+        iframe.style.display = 'none';
+        iframe.srcdoc = '';
+        canvas.style.display = 'block';
         if (engine === 'js') {
           jsDrawFn = new Function('ctx', 'width', 'height', 'time', code);
-          setStatus('JavaScript engine ready');
-        } else if (engine === 'python') {
-          setStatus('Loading Python runtime (Pyodide)...');
+        } else {
+          setStatus('Python runtime लोड हो रहा है (पहली बार थोड़ा समय लगेगा)...');
           if (!pyodide) {
+            if (typeof loadPyodide === 'undefined') {
+              await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js');
+            }
             pyodide = await loadPyodide();
           }
-          pyodide.globals.set('ctx', ctx);
+          if (id !== session) return;
           const trimmed = code.trim();
           const hasDraw = /(?:^|\n)\s*def\s+draw\s*\(/.test(trimmed);
           const pyCode = hasDraw
             ? trimmed
-            : `def draw(ctx, width, height, time):\n` +
-              (trimmed ? trimmed.split('\n').map(l => '    ' + l).join('\n') : '    pass');
+            : 'def draw(ctx, width, height, time):\n' + trimmed.split('\n').map(l => '    ' + l).join('\n');
           await pyodide.runPythonAsync(pyCode);
           pyDrawFn = pyodide.globals.get('draw');
-          setStatus('Python engine ready');
+          if (!pyDrawFn) throw new Error('draw() function नहीं मिला');
         }
-      } catch (err) {
-        document.getElementById('stopBtn').style.display = 'none';
-        setStatus('Code Error: ' + err.message);
-        return;
       }
+    } catch (err) {
+      $('stopBtn').style.display = 'none';
+      setStatus('Code Error: ' + (err && err.message ? err.message : err), true);
+      unlockScreen();
+      return;
     }
 
-    ensureAudioContext();
+    /* ----- recorder ----- */
     const stream = canvas.captureStream(30);
-    if (destNode && destNode.stream && audioMode !== 'none') {
-      destNode.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+    if (audioMode !== 'none' && destNode) {
+      destNode.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     }
 
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-      ? 'video/webm;codecs=vp8,opus'
-      : '';
-
-    try {
-      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-    } catch (e) {
-      recorder = new MediaRecorder(stream);
-    }
-
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunks.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      finalizeDownload();
-    };
-
-    recorder.start(250);
-    isRecording = true;
-
-    const startPerf = performance.now();
-
-    if (audioMode === 'file') {
-      attachAudioFileToGraph();
-      audioEl.src = URL.createObjectURL(fileInput.files[0]);
-      audioEl.currentTime = 0;
-      setStatus('Recording audio & animation...');
-      try {
-        await audioEl.play();
-      } catch (e) {
-        setStatus('Playback blocked or paused; click Stop when done: ' + e.message);
-      }
-      audioEl.onended = () => {
-        if (isRecording) stopRecordingManually();
-      };
-    } else if (audioMode === 'synth') {
-      const secs = Math.max(2, Number(document.getElementById('synthSec').value) || 15);
-      setStatus(`Recording with code audio (${secs}s)...`);
-      startSoftSynth(secs);
-    } else {
-      setStatus('Recording silent video...');
-      synthStopTimeout = setTimeout(() => {
-        if (isRecording) stopRecordingManually();
-      }, 15000);
-    }
-
-    function loop() {
-      if (!isRecording) return;
-      const t = audioMode === 'file'
-        ? (audioEl.currentTime || 0)
-        : ((performance.now() - startPerf) / 1000);
-      const w = canvas.width;
-      const h = canvas.height;
-
-      try {
-        if (engine === 'js' && jsDrawFn) {
-          jsDrawFn(ctx, w, h, t);
-  
+    const candidates = [
+      'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus',
+      'video/webm', 'video/mp4'
+    ];
+    const mime = candidate
