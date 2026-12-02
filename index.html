@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple Code Studio (Fixed)</title>
+  <title>Simple Code Studio (MP4 Priority)</title>
   <style>
     body {
       margin: 0;
@@ -169,6 +169,7 @@
   let destStream = null;
   let audioSourceNode = null;
   let isFinalized = false;
+  let activeMimeType = 'video/webm';
 
   const canvas = document.getElementById('VisualCanvas');
   const ctx = canvas.getContext('2d');
@@ -256,12 +257,27 @@
     return true;
   }
 
+  function pickMimeType() {
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+      for (const m of candidates) {
+        if (MediaRecorder.isTypeSupported(m)) return m;
+      }
+    }
+    return '';
+  }
+
   function stopRecordingNow() {
     clearTimers();
     audioEl.pause();
     if (recorder && recorder.state !== 'inactive') {
       try {
-        recorder.requestData();
+        if (typeof recorder.requestData === 'function') recorder.requestData();
         recorder.stop();
       } catch (e) {
         finalize();
@@ -295,8 +311,9 @@
         destStream.stream.getAudioTracks().forEach(track => stream.addTrack(track));
       }
 
-      const preferredMime = ['video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-      recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+      const chosenMime = pickMimeType();
+      activeMimeType = chosenMime || 'video/webm';
+      recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
 
       chunks = [];
       recorder.ondataavailable = e => {
@@ -376,11 +393,15 @@
       return;
     }
 
-    const blob = new Blob(chunks, { type: 'video/webm' });
+    const isMp4 = activeMimeType.includes('mp4');
+    const mimeOut = isMp4 ? 'video/mp4' : 'video/webm';
+    const ext = isMp4 ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type: mimeOut });
     const url = URL.createObjectURL(blob);
+
     document.getElementById('actionArea').innerHTML =
-      `<a href="${url}" download="generated_video.webm" class="dl-btn">⬇ Download Video</a>`;
-    setStatus("Processing complete! Ready to download.");
+      `<a href="${url}" download="generated_video.${ext}" class="dl-btn">⬇ Download Video (.${ext.toUpperCase()})</a>`;
+    setStatus(`Processing complete (${ext.toUpperCase()})! Ready to download.`);
   }
 </script>
 
