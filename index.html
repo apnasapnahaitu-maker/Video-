@@ -36,9 +36,6 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;line
 .progress>div{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#06b6d4,#10b981);transition:width .25s linear}
 .stage{position:relative;width:min(100%,340px);aspect-ratio:9/16;margin:14px auto 0;border-radius:15px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
 .stage.landscape{width:100%;aspect-ratio:16/9}
-/* Recording layout used by screen-share capture: the stage fills the viewport, the rest of the page is blacked out */
-.stage.rec{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));aspect-ratio:auto;border-radius:0;z-index:9999;box-shadow:0 0 0 200vmax #000}
-.stage.landscape.rec{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16))}
 canvas{width:100%;height:100%;display:block;background:#000}
 iframe{position:absolute;left:0;top:0;border:none;background:#000;transform-origin:0 0}
 .hint{font-size:.76rem;color:#64748b;margin-top:5px;line-height:1.4}
@@ -66,14 +63,6 @@ iframe{position:absolute;left:0;top:0;border:none;background:#000;transform-orig
   </select>
   <div class="mode-note" id="modeNote"></div>
 
-  <div id="htmlMethodWrap" style="display:none">
-   <label>HTML Capture Method</label>
-   <select id="htmlMethod">
-    <option value="auto">Auto (screen share if supported, otherwise direct render)</option>
-    <option value="direct">Direct render (no screen share, works on phones)</option>
-   </select>
-  </div>
-
   <label>Aspect Ratio</label>
   <div class="row-2">
    <button class="choice-btn active" id="btn916" onclick="setRatio('9/16')">📱 9:16 Shorts</button>
@@ -84,21 +73,28 @@ iframe{position:absolute;left:0;top:0;border:none;background:#000;transform-orig
   <textarea id="codeBox" placeholder="Paste your code here..."></textarea>
   <div class="hint">Canvas modes give you: ctx, width, height, time, canvas. Either write per-frame code, or define function draw(ctx, width, height, time). Size is fixed (720x1280 or 1280x720). If you paste a full HTML page, the HTML engine is selected automatically.</div>
 
-  <label>Audio Source</label>
-  <select id="audioSourceMode" onchange="toggleAudioInput()">
-   <option value="none">No Audio (silent video)</option>
-   <option value="file">Upload Audio File (MP3 / WAV / M4A)</option>
-   <option value="synth">Code-Generated Ambient Audio</option>
-  </select>
-
-  <div id="audioFileWrap" style="display:none">
-   <label>Choose Audio File</label>
-   <input type="file" id="audioFile" accept="audio/*" />
-   <div class="hint">If no file is chosen, the video is recorded without audio.</div>
+  <label>Audio</label>
+  <div class="row-2">
+   <button class="choice-btn active" id="btnAudioOn" onclick="setAudioEnabled(true)">🔊 Audio ON</button>
+   <button class="choice-btn" id="btnAudioOff" onclick="setAudioEnabled(false)">🔇 Audio OFF</button>
   </div>
-  <div id="durationWrap">
-   <label>Video Duration (Seconds)</label>
-   <input type="number" id="synthDuration" value="15" min="1" max="600" />
+  <div class="hint" id="audioOffHint" style="display:none">Audio OFF: the video is recorded silently. Press "Finish & Show Download" when your animation is done.</div>
+
+  <div id="audioOnWrap">
+   <label>Audio Source</label>
+   <select id="audioSourceMode" onchange="toggleAudioInput()">
+    <option value="file">Upload Audio File (MP3 / WAV / M4A)</option>
+    <option value="synth">Code-Generated Ambient Audio</option>
+   </select>
+
+   <div id="audioFileWrap">
+    <label>Choose Audio File</label>
+    <input type="file" id="audioFile" accept="audio/*" />
+   </div>
+   <div id="synthDurationWrap" style="display:none">
+    <label>Generated Audio Duration (Seconds)</label>
+    <input type="number" id="synthDuration" value="15" min="3" max="600" />
+   </div>
   </div>
 
   <button class="primary-btn" onclick="generateVideo()">⚡ Generate Video</button>
@@ -227,16 +223,24 @@ function engineChanged(){
  const notes={
   js:'JavaScript mode: runs on a fixed-size canvas and is recorded directly. Per-frame code or a draw(ctx, width, height, time) function both work.',
   python:'Python mode: Pyodide draws on the canvas, recorded directly. Per-frame code or a draw(ctx, width, height, time) function both work.',
-  html:'HTML mode: any HTML / CSS / JS page (or plain JS). On desktop Chrome or Edge you can record by sharing THIS tab; on phones and other browsers it is rendered directly, with no screen share needed.'
+  html:'HTML mode: any HTML / CSS / JS page (or plain JS) is rendered and recorded straight into a video, like the other engines. No screen share needed.'
  };
  $('modeNote').textContent=notes[e];
- $('htmlMethodWrap').style.display=e==='html'?'block':'none';
+ }
+
+let audioEnabled=true;
+function setAudioEnabled(on){
+ audioEnabled=on;
+ $('btnAudioOn').classList.toggle('active',on);
+ $('btnAudioOff').classList.toggle('active',!on);
+ $('audioOnWrap').style.display=on?'block':'none';
+ $('audioOffHint').style.display=on?'none':'block';
 }
 
 function toggleAudioInput(){
  const m=$('audioSourceMode').value;
  $('audioFileWrap').style.display=m==='file'?'block':'none';
- $('durationWrap').style.display=m==='file'?'none':'block';
+ $('synthDurationWrap').style.display=m==='synth'?'block':'none';
 }
 
 function setStatus(m){$('statusText').textContent='Status: '+m}
@@ -296,8 +300,7 @@ function stopEverything(){
  }
  recorder=null;
  releaseDisplay();
- stageBox.classList.remove('rec');
- iframe.srcdoc='';
+  iframe.srcdoc='';
  $('finishBtn').style.display='none';
  layoutIframe();
 }
@@ -322,8 +325,7 @@ function finalizeBlob(){
  clearTimeout(endTimer);endTimer=null;
  audioPlayer.pause();
  releaseDisplay();
- stageBox.classList.remove('rec');
- layoutIframe();
+  layoutIframe();
  $('finishBtn').style.display='none';
  setProgress(100);
  if(!chunks.length){setStatus('Nothing was recorded. Please try again.');return}
@@ -424,8 +426,8 @@ async function startMedia(stream,audioMode,myToken){
  if(clockFile){
   if(totalDuration>0) endTimer=setTimeout(()=>{if(isRecording)stopRecording()},(totalDuration+2)*1000);
  }else{
-  if(!(totalDuration>0)) totalDuration=15;
-  endTimer=setTimeout(()=>{if(isRecording)stopRecording()},totalDuration*1000+50);
+  // No audio: record until the Finish button is pressed. Synth audio stops after its duration.
+  if(audioMode==='synth'&&totalDuration>0) endTimer=setTimeout(()=>{if(isRecording)stopRecording()},totalDuration*1000+50);
  }
  return true;
 }
@@ -446,11 +448,14 @@ function normalizeHtml(c){
 async function generateVideo(){
  let engine=$('engineSelect').value;
  const code=$('codeBox').value;
- let audioMode=$('audioSourceMode').value;
- const fileInput=$('audioFile');
- const file=fileInput.files&&fileInput.files[0];
+ const audioMode=audioEnabled?$('audioSourceMode').value:'none';
+ const file=$('audioFile').files&&$('audioFile').files[0];
 
  if(!code.trim()){alert('Please paste some code first.');return}
+ if(audioMode==='file'&&!file){
+  alert('Please choose an audio file, or switch Audio to OFF.');
+  return;
+ }
 
  // Full HTML pasted into a canvas engine -> switch to the HTML engine automatically
  if(engine!=='html'&&isHtmlLike(code)){
@@ -459,8 +464,6 @@ async function generateVideo(){
   engineChanged();
  }
 
- // Audio is optional: no file chosen simply means a silent video
- if(audioMode==='file'&&!file) audioMode='none';
  if(audioMode!=='none') ensureAudioContext();   // inside the click, so the browser allows audio
 
  stopEverything();
@@ -475,8 +478,10 @@ async function generateVideo(){
  if(audioMode==='file'){
   setStatus('Reading audio file...');
   totalDuration=await loadAudioDuration(file);
+ }else if(audioMode==='synth'){
+  totalDuration=Math.max(3,Number($('synthDuration').value)||15);
  }else{
-  totalDuration=Math.max(1,Number($('synthDuration').value)||15);
+  totalDuration=0;
  }
  if(myToken!==runToken) return;
 
@@ -492,4 +497,7 @@ async function generateVideo(){
 function loadPyodideLib(){
  if(window.loadPyodide) return Promise.resolve();
  return new Promise((res,rej)=>{
-  cons
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+  s.onload=res;
+  s.o
