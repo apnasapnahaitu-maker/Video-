@@ -3,406 +3,494 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineSync Studio Pro — Video & Audio Merger</title>
+  <title>Universal Code-to-Video Studio</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #070b14;
+      background: #050811;
       color: #f8fafc;
       font-family: 'Poppins', sans-serif;
-      padding: 14px;
+      padding: 12px;
       min-height: 100vh;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 620px; margin: 0 auto; }
     .header {
       text-align: center;
-      padding: 16px;
-      margin-bottom: 16px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
     }
-    .header h1 { font-size: 1.45rem; color: #60a5fa; }
-    .header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+    .header h1 { font-size: 1.3rem; color: #38bdf8; }
+    .header p { font-size: 0.78rem; color: #94a3b8; margin-top: 3px; }
 
     .card {
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
     .card h2 {
-      font-size: 1rem;
-      margin-bottom: 10px;
-      color: #e2e8f0;
-    }
-    label {
-      display: block;
-      font-size: 0.8rem;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
       color: #94a3b8;
-      margin-bottom: 6px;
-      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    input[type="text"], input[type="url"], input[type="file"], select, textarea {
+    label { display: block; font-size: 0.78rem; color: #cbd5e1; margin: 8px 0 5px; }
+
+    select, input[type="file"], textarea {
       width: 100%;
-      padding: 10px 12px;
-      background: #090d16;
-      border: 1px solid #283548;
-      border-radius: 10px;
+      padding: 10px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
       color: #f8fafc;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       outline: none;
     }
-    textarea { min-height: 90px; font-family: monospace; color: #7dd3fc; }
+    textarea {
+      min-height: 120px;
+      font-family: monospace;
+      color: #7dd3fc;
+      line-height: 1.4;
+    }
 
-    .row {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
+      gap: 8px;
     }
-    button {
-      padding: 11px 14px;
+    .btn {
+      padding: 11px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
+      background: #1e293b;
+      color: #cbd5e1;
     }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-green { background: #059669; color: #fff; }
-    .btn-purple { background: #7c3aed; color: #fff; }
-    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn.active { background: #2563eb; color: #fff; }
 
-    .stage-box {
+    .btn-main {
+      width: 100%;
+      padding: 15px;
+      font-size: 0.98rem;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 10px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .btn-main.recording { background: #dc2626; }
+
+    .stage-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 620px;
-      margin: 12px auto;
-      background: #050814;
-      border-radius: 16px;
+      max-height: 540px;
+      margin: 12px auto 0;
+      background: #000;
+      border-radius: 12px;
       overflow: hidden;
-      border: 2px solid #2563eb;
+      border: 2px solid #334155;
     }
-    .stage-box.landscape {
-      aspect-ratio: 16 / 9;
-      max-height: 360px;
-    }
-    video.bg-video, canvas.fx-canvas {
+    .stage-wrap.landscape { aspect-ratio: 16 / 9; max-height: 320px; }
+
+    canvas#mainCanvas, iframe#htmlFrame {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      border: none;
     }
-    video.bg-video { z-index: 1; }
-    canvas.fx-canvas { z-index: 2; pointer-events: none; }
-
-    .overlay-ui {
-      position: relative;
-      z-index: 3;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.15) 45%, rgba(0,0,0,0.75));
-    }
-    .top-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .pill {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-    }
-    .caption-card {
-      background: rgba(9, 13, 22, 0.85);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .ar { font-family: 'Amiri', serif; font-size: 1.45rem; color: #fde047; direction: rtl; }
-    .rar { font-size: 0.82rem; color: #67e8f9; margin-top: 4px; }
-    .en { font-size: 0.8rem; color: #c4b5fd; margin-top: 4px; }
-    .rur { font-size: 0.82rem; color: #86efac; margin-top: 4px; }
+    iframe#htmlFrame { display: none; z-index: 2; }
 
     .status {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      background: #090d16;
-      padding: 10px 12px;
-      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #60a5fa;
+      background: #020617;
+      padding: 9px;
+      border-radius: 8px;
       margin-top: 10px;
+      text-align: center;
       border: 1px solid #1e293b;
     }
-    #downloadArea { margin-top: 10px; }
+    .dl-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      background: #10b981;
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
-    <h1>CineSync Studio Pro</h1>
-    <p>Free Background Video + Starry Cartoon Overlay + Audio & Video Export</p>
+    <h1>Universal Code-to-Video Studio</h1>
+    <p>Built-in Cartoon Night + Black Screen + Custom HTML / JS / Python</p>
   </div>
 
-  <!-- 1. Free Video Source (Pexels API or Direct Video URL) -->
+  <!-- 1. Mode & Screen -->
   <div class="card">
-    <h2>1. Free Background Video (API or Direct Link)</h2>
-    <label>Pexels API Key (Optional — for free stock video search)</label>
-    <input type="text" id="pexelsKey" placeholder="Paste Pexels API Key here (optional)" />
-
-    <div class="row">
-      <input type="text" id="pexelsQuery" value="night stars sky" placeholder="Search e.g. night stars sky" />
-      <button class="btn-blue" onclick="searchPexels()">🔍 Search Free Video</button>
+    <h2>1. Mode & Ratio</h2>
+    <div class="grid-2">
+      <button class="btn active" id="btnP" onclick="setRatio('9/16')">📱 9:16 Shorts</button>
+      <button class="btn" id="btnL" onclick="setRatio('16/9')">🖥️ 16:9 YouTube</button>
     </div>
 
-    <label>Direct MP4 Video URL (or pick from search results)</label>
-    <input type="url" id="bgVideoUrl" placeholder="https://...mp4 (leave empty for starry night animation)" />
-    <select id="videoResults" onchange="selectVideoResult()" style="margin-top:8px; display:none;"></select>
+    <label>Animation Engine</label>
+    <select id="engineMode" onchange="switchMode()">
+      <option value="surah_night">✨ Built-in: Cartoon Starry Night (Surah Al-Falaq)</option>
+      <option value="surah_black">⬛ Built-in: Pure Black Screen + Subtitles</option>
+      <option value="custom_js">🟨 Custom JavaScript Canvas Code</option>
+      <option value="custom_python">🐍 Custom Python Canvas Code (Pyodide)</option>
+      <option value="custom_html">🌐 Custom Full HTML Page (Preview Only)</option>
+    </select>
+
+    <div id="codeBoxWrap" style="display:none;">
+      <label id="codeLabel">Paste Your Code Below</label>
+      <textarea id="userCode" placeholder="Paste JS, Python, or HTML code here..."></textarea>
+    </div>
   </div>
 
-  <!-- 2. Audio & Custom HTML/Captions -->
+  <!-- 2. Audio -->
   <div class="card">
-    <h2>2. Audio Track & Captions</h2>
-    <label>Select Audio File (MP3 / WAV / M4A)</label>
+    <h2>2. Audio Track</h2>
     <input type="file" id="audioFile" accept="audio/*" />
-
-    <label>Custom HTML / Notes (Optional)</label>
-    <textarea id="customHtml" placeholder="Optional custom note or HTML snippet..."></textarea>
   </div>
 
-  <!-- 3. Preview, Record & Download -->
+  <!-- 3. Auto Render -->
   <div class="card">
-    <h2>3. Preview, Merge & Download Video</h2>
-    <div class="row">
-      <button class="btn-dark" onclick="setAspect('9/16')">📱 9:16 Shorts</button>
-      <button class="btn-dark" onclick="setAspect('16/9')">🖥️ 16:9 YouTube</button>
-    </div>
-
-    <div class="row">
-      <button class="btn-blue" onclick="startPreview()">▶ Play Preview</button>
-      <button class="btn-green" id="recBtn" onclick="toggleRecord()">⏺ Record & Merge</button>
-    </div>
-
-    <div class="status" id="statusBox">Status: Ready</div>
+    <h2>3. Preview & Auto-Record</h2>
+    <button class="btn-main" id="runBtn" onclick="startOrStop()">▶ Play & Auto-Record Video</button>
+    <div class="status" id="statusBox">Ready</div>
     <div id="downloadArea"></div>
 
-    <div class="stage-box" id="stageBox">
-      <video class="bg-video" id="bgVideo" loop muted playsinline crossorigin="anonymous"></video>
-      <canvas class="fx-canvas" id="fxCanvas"></canvas>
-
-      <div class="overlay-ui">
-        <div class="top-controls">
-          <span class="pill">🌙 Surah Al-Falaq</span>
-          <div>
-            <button class="btn-dark" style="padding:5px 9px;" onclick="prevLine()">◀</button>
-            <button class="btn-dark" style="padding:5px 9px;" onclick="nextLine()">▶</button>
-          </div>
-        </div>
-
-        <div class="caption-card">
-          <div class="ar" id="cAr"></div>
-          <div class="rar" id="cRar"></div>
-          <div class="en" id="cEn"></div>
-          <div class="rur" id="cRur"></div>
-        </div>
-      </div>
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="mainCanvas"></canvas>
+      <iframe id="htmlFrame"></iframe>
     </div>
-
-    <audio id="audioEl" controls style="width:100%; margin-top:10px;"></audio>
   </div>
 </div>
 
+<audio id="audioEl" style="display:none;"></audio>
+
 <script>
-  const lines = [
-    { ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", rar: "Bismillahir-Rahmanir-Rahim", en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", rur: "Allah ke naam se shuru jo nihayat meherban, hamesha reham farmane wala hai." },
-    { ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", rar: "Qul a'udhu bi rabbil-falaq", en: "Say, 'I seek refuge in the Lord of daybreak'", rur: "Aap keh dijiye ke main subah ke Rab ki panah mangta hoon." },
-    { ar: "مِن شَرِّ مَا خَلَقَ", rar: "Min sharri ma khalaq", en: "From the evil of that which He created", rur: "Har us cheez ke shar se jo Us ne paida farmayi." },
-    { ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", rar: "Wa min sharri ghasiqin idha waqab", en: "And from the evil of darkness when it settles", rur: "Aur andheri raat ke shar se jab us ka andhera chha jaye." },
-    { ar: "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", rar: "Wa min sharrin-naffathati fil-'uqad", en: "And from the evil of the blowers in knots", rur: "Aur girhon mein phoonk marne walon ke shar se." },
-    { ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", rar: "Wa min sharri hasidin idha hasad", en: "And from the evil of an envier when he envies.", rur: "Aur har hasad karne wale ke shar se jab woh hasad kare." }
+  const cues = [
+    { start: 0, ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", rar: "Bismillahir-Rahmanir-Rahim", en: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", rur: "Allah ke naam se shuru jo nihayat meherban, hamesha reham farmane wala hai." },
+    { start: 6.5, ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", rar: "Qul a'udhu bi rabbil-falaq", en: "Say, 'I seek refuge in the Lord of daybreak'", rur: "Aap keh dijiye ke main subah ke Rab ki panah mangta hoon." },
+    { start: 15.0, ar: "مِن شَرِّ مَا خَلَقَ", rar: "Min sharri ma khalaq", en: "From the evil of that which He created", rur: "Har us cheez ke shar se jo Us ne paida farmayi." },
+    { start: 27.0, ar: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", rar: "Wa min sharri ghasiqin idha waqab", en: "And from the evil of darkness when it settles", rur: "Aur andheri raat ke shar se jab us ka andhera chha jaye." },
+    { start: 39.0, ar: "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", rar: "Wa min sharrin-naffathati fil-'uqad", en: "And from the evil of the blowers in knots", rur: "Aur girhon mein phoonk marne walon ke shar se." },
+    { start: 54.0, ar: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", rar: "Wa min sharri hasidin idha hasad", en: "And from the evil of an envier when he envies.", rur: "Aur har hasad karne wale ke shar se jab woh hasad kare." }
   ];
 
-  let idx = 0, recorder = null, chunks = [], isRecording = false;
+  const samples = {
+    custom_js: `// ctx (2D context), w (width), h (height), t (seconds) are available!\nctx.fillStyle = '#070b19';\nctx.fillRect(0, 0, w, h);\nfor (let i = 0; i < 25; i++) {\n  const x = w/2 + Math.cos(t * 2 + i) * (40 + i * 4);\n  const y = h/2 + Math.sin(t * 2 + i) * (40 + i * 4);\n  ctx.fillStyle = \`hsl(\${(t*60 + i*15)%360}, 85%, 60%)\`;\n  ctx.beginPath();\n  ctx.arc(x, y, 6, 0, Math.PI * 2);\n  ctx.fill();\n}`,
+    custom_python: `import math\n# ctx, w, h, t are directly available in Python!\nctx.fillStyle = "#080c1c"\nctx.fillRect(0, 0, w, h)\nfor i in range(20):\n    x = w / 2 + math.cos(t * 2 + i * 0.4) * (35 + i * 5)\n    y = h / 2 + math.sin(t * 2 + i * 0.4) * (35 + i * 5)\n    ctx.fillStyle = "#38bdf8"\n    ctx.beginPath()\n    ctx.arc(x, y, 6, 0, math.pi * 2)\n    ctx.fill()`
+  };
 
-  function renderLine() {
-    const item = lines[idx];
-    document.getElementById('cAr').innerText = item.ar;
-    document.getElementById('cRar').innerText = item.rar;
-    document.getElementById('cEn').innerText = item.en;
-    document.getElementById('cRur').innerText = item.rur;
-  }
-  function nextLine() { idx = (idx + 1) % lines.length; renderLine(); }
-  function prevLine() { idx = (idx - 1 + lines.length) % lines.length; renderLine(); }
-  renderLine();
-  setInterval(() => { if (!isRecording) nextLine(); }, 6500);
-
-  function setAspect(ratio) {
-    const box = document.getElementById('stageBox');
-    if (ratio === '16/9') box.classList.add('landscape');
-    else box.classList.remove('landscape');
-    resizeCanvas();
-  }
-
-  async function searchPexels() {
-    const key = document.getElementById('pexelsKey').value.trim();
-    const q = document.getElementById('pexelsQuery').value.trim() || 'night sky';
-    const status = document.getElementById('statusBox');
-    if (!key) {
-      status.innerText = 'Status: Enter a Pexels API Key or paste a direct MP4 video URL.';
-      return;
-    }
-    status.innerText = 'Status: Searching Pexels videos...';
-    try {
-      const res = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=5`, {
-        headers: { Authorization: key }
-      });
-      const data = await res.json();
-      const sel = document.getElementById('videoResults');
-      sel.innerHTML = '';
-      (data.videos || []).forEach((v, i) => {
-        const file = (v.video_files || []).find(f => f.link && f.link.endsWith('.mp4')) || v.video_files[0];
-        if (file) {
-          const opt = document.createElement('option');
-          opt.value = file.link;
-          opt.text = `Video ${i + 1} (${file.width}x${file.height})`;
-          sel.appendChild(opt);
-        }
-      });
-      if (sel.options.length > 0) {
-        sel.style.display = 'block';
-        document.getElementById('bgVideoUrl').value = sel.value;
-        status.innerText = 'Status: Free videos loaded. Click Play Preview.';
-      } else {
-        status.innerText = 'Status: No videos found for this search.';
-      }
-    } catch (e) {
-      status.innerText = 'Status: Error fetching Pexels videos.';
-    }
-  }
-
-  function selectVideoResult() {
-    document.getElementById('bgVideoUrl').value = document.getElementById('videoResults').value;
-  }
-
-  function loadMedia() {
-    const vUrl = document.getElementById('bgVideoUrl').value.trim();
-    const bgVideo = document.getElementById('bgVideo');
-    if (vUrl) {
-      bgVideo.src = vUrl;
-      bgVideo.style.display = 'block';
-      bgVideo.play().catch(() => {});
-    } else {
-      bgVideo.removeAttribute('src');
-      bgVideo.style.display = 'none';
-    }
-
-    const fileInput = document.getElementById('audioFile');
-    const audioEl = document.getElementById('audioEl');
-    if (fileInput.files && fileInput.files[0]) {
-      audioEl.src = URL.createObjectURL(fileInput.files[0]);
-      audioEl.play().catch(() => {});
-    }
-  }
-
-  function startPreview() {
-    loadMedia();
-    document.getElementById('statusBox').innerText = 'Status: Preview playing.';
-  }
-
-  // Stars & Moon Canvas
-  const canvas = document.getElementById('fxCanvas');
+  const canvas = document.getElementById('mainCanvas');
   const ctx = canvas.getContext('2d');
-  let stars = [];
+  const htmlFrame = document.getElementById('htmlFrame');
+  let stars = [], clouds = [], animId = null, startTime = performance.now();
+  let customFn = null, pyodideInstance = null, pyDrawFn = null;
+  let recorder = null, chunks = [], isRecording = false;
+
   function resizeCanvas() {
     canvas.width = canvas.clientWidth || 360;
-    canvas.height = canvas.clientHeight || 600;
-    stars = Array.from({ length: 55 }, () => ({
+    canvas.height = canvas.clientHeight || 640;
+    stars = Array.from({ length: 75 }, () => ({
       x: Math.random() * canvas.width,
-      y: Math.random() * (canvas.height * 0.75),
-      r: Math.random() * 2 + 0.8,
-      p: Math.random() * 6.28
+      y: Math.random() * (canvas.height * 0.65),
+      r: Math.random() * 2 + 0.6,
+      p: Math.random() * 6.28,
+      s: 0.02 + Math.random() * 0.03
+    }));
+    clouds = Array.from({ length: 4 }, (_, i) => ({
+      x: (canvas.width / 3) * i,
+      y: canvas.height * (0.18 + (i % 2) * 0.1),
+      sc: 0.7 + (i % 2) * 0.25,
+      vx: 0.2 + i * 0.05
     }));
   }
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  function drawFX() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const hasBgVideo = !!document.getElementById('bgVideo').getAttribute('src');
-    if (!hasBgVideo) {
-      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      g.addColorStop(0, '#040714');
-      g.addColorStop(1, '#132246');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function setRatio(r) {
+    document.getElementById('stageWrap').classList.toggle('landscape', r === '16/9');
+    document.getElementById('btnP').classList.toggle('active', r === '9/16');
+    document.getElementById('btnL').classList.toggle('active', r === '16/9');
+    resizeCanvas();
+  }
+
+  function switchMode() {
+    const mode = document.getElementById('engineMode').value;
+    const wrap = document.getElementById('codeBoxWrap');
+    const ta = document.getElementById('userCode');
+    htmlFrame.style.display = 'none';
+    canvas.style.display = 'block';
+
+    if (mode === 'surah_night' || mode === 'surah_black') {
+      wrap.style.display = 'none';
+    } else {
+      wrap.style.display = 'block';
+      if (samples[mode] && !ta.value.trim()) ta.value = samples[mode];
     }
+  }
+
+  function wrapCanvasText(text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '', linesOut = [];
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+        linesOut.push(line.trim());
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    linesOut.push(line.trim());
+    linesOut.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+    return linesOut.length * lineHeight;
+  }
+
+  function drawSubtitlesOnCanvas(w, h) {
+    const audioEl = document.getElementById('audioEl');
+    const t = (!audioEl.paused && !audioEl.ended) ? audioEl.currentTime : 0;
+    let cue = cues[0];
+    for (const c of cues) if (t >= c.start) cue = c;
+
+    const pad = 16;
+    const boxW = w - pad * 2;
+    const boxH = Math.min(235, h * 0.42);
+    const boxY = h - boxH - 18;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 9, 24, 0.85)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(pad, boxY, boxW, boxH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    let curY = boxY + 34;
+
+    // Arabic
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 24px Amiri, serif';
+    curY += wrapCanvasText(cue.ar, w / 2, curY, boxW - 24, 30) + 4;
+
+    // Roman Arabic
+    ctx.fillStyle = '#67e8f9';
+    ctx.font = '600 13px Poppins, sans-serif';
+    curY += wrapCanvasText(cue.rar, w / 2, curY, boxW - 24, 18) + 4;
+
+    // English
+    ctx.fillStyle = '#c4b5fd';
+    ctx.font = '400 12px Poppins, sans-serif';
+    curY += wrapCanvasText(cue.en, w / 2, curY, boxW - 24, 17) + 4;
+
+    // Roman Urdu
+    ctx.fillStyle = '#86efac';
+    ctx.font = '600 12.5px Poppins, sans-serif';
+    wrapCanvasText(cue.rur, w / 2, curY, boxW - 24, 17);
+
+    ctx.restore();
+  }
+
+  function drawStarryScene(w, h, t) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#030612');
+    sky.addColorStop(0.55, '#0c1b3d');
+    sky.addColorStop(1, '#172554');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
     for (const s of stars) {
-      s.p += 0.04;
-      const a = 0.3 + 0.7 * Math.abs(Math.sin(s.p));
-      ctx.fillStyle = `rgba(255,250,210,${a.toFixed(2)})`;
+      s.p += s.s;
+      const a = 0.25 + 0.75 * Math.abs(Math.sin(s.p));
+      ctx.fillStyle = `rgba(255, 250, 215, ${a.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
     // Moon
+    const mx = w * 0.78, my = h * 0.15 + Math.sin(t * 1.5) * 4, mr = Math.min(w, h) * 0.075;
+    const glow = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 2.8);
+    glow.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+    glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = '#fde047';
     ctx.beginPath();
-    ctx.arc(canvas.width * 0.82, canvas.height * 0.14, 24, 0, Math.PI * 2);
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
     ctx.fill();
-    requestAnimationFrame(drawFX);
-  }
-  drawFX();
 
-  function toggleRecord() {
+    ctx.fillStyle = '#0b1736';
+    ctx.beginPath();
+    ctx.arc(mx + mr * 0.42, my - mr * 0.16, mr * 0.86, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Clouds
+    for (const c of clouds) {
+      c.x += c.vx;
+      if (c.x > w + 80) c.x = -80;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.sc, c.sc);
+      ctx.fillStyle = 'rgba(30, 41, 82, 0.55)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.arc(20, -7, 28, 0, Math.PI * 2);
+      ctx.arc(44, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderLoop() {
+    const mode = document.getElementById('engineMode').value;
+    const w = canvas.width, h = canvas.height;
+    const t = (performance.now() - startTime) / 1000;
+
+    if (mode === 'surah_night') {
+      drawStarryScene(w, h, t);
+      drawSubtitlesOnCanvas(w, h);
+    } else if (mode === 'surah_black') {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+      drawSubtitlesOnCanvas(w, h);
+    } else if (mode === 'custom_js' && customFn) {
+      try { customFn(ctx, w, h, t); } catch (e) {}
+    } else if (mode === 'custom_python' && pyDrawFn) {
+      try { pyDrawFn(ctx, w, h, t); } catch (e) {}
+    }
+
+    animId = requestAnimationFrame(renderLoop);
+  }
+  renderLoop();
+
+  async function prepareCustomEngine() {
+    const mode = document.getElementById('engineMode').value;
+    const code = document.getElementById('userCode').value;
+    const status = document.getElementById('statusBox');
+
+    if (mode === 'custom_js') {
+      customFn = new Function('ctx', 'w', 'h', 't', code);
+    } else if (mode === 'custom_python') {
+      status.innerText = 'Loading Python Engine (Pyodide)...';
+      if (!pyodideInstance) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        pyodideInstance = await loadPyodide();
+      }
+      const wrapped = `def _user_frame(ctx, w, h, t):\n` + code.split('\n').map(l => '    ' + l).join('\n');
+      await pyodideInstance.runPythonAsync(wrapped);
+      pyDrawFn = pyodideInstance.globals.get('_user_frame');
+    } else if (mode === 'custom_html') {
+      canvas.style.display = 'none';
+      htmlFrame.style.display = 'block';
+      htmlFrame.srcdoc = code;
+    }
+  }
+
+  async function startOrStop() {
+    const btn = document.getElementById('runBtn');
     const status = document.getElementById('statusBox');
     const dlArea = document.getElementById('downloadArea');
-    const recBtn = document.getElementById('recBtn');
+    const audioEl = document.getElementById('audioEl');
+    const fileInput = document.getElementById('audioFile');
+    const mode = document.getElementById('engineMode').value;
 
     if (!isRecording) {
-      loadMedia();
+      dlArea.innerHTML = '';
+      startTime = performance.now();
+      try {
+        await prepareCustomEngine();
+      } catch (err) {
+        status.innerText = 'Code Error: ' + err.message;
+        return;
+      }
+
+      if (mode === 'custom_html') {
+        status.innerText = 'HTML Preview running (Canvas modes support direct video export).';
+        if (fileInput.files && fileInput.files[0]) {
+          audioEl.src = URL.createObjectURL(fileInput.files[0]);
+          audioEl.play();
+        }
+        return;
+      }
+
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert('پہلے آڈیو فائل منتخب کریں!');
+        return;
+      }
+
+      audioEl.src = URL.createObjectURL(fileInput.files[0]);
       try {
         const stream = canvas.captureStream(30);
-        const audioEl = document.getElementById('audioEl');
-        if (audioEl.src) {
-          const actx = new (window.AudioContext || window.webkitAudioContext)();
-          const srcNode = actx.createMediaElementSource(audioEl);
-          const dest = actx.createMediaStreamDestination();
-          srcNode.connect(dest);
-          srcNode.connect(actx.destination);
-          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-        }
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const srcNode = actx.createMediaElementSource(audioEl);
+        const dest = actx.createMediaStreamDestination();
+        srcNode.connect(dest);
+        srcNode.connect(actx.destination);
+        dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+
         chunks = [];
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/webm' });
           const url = URL.createObjectURL(blob);
-          dlArea.innerHTML = `<a href="${url}" download="cinesync-video.webm" style="display:inline-block;padding:10px 14px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:600;">⬇ Download Merged Video</a>`;
-          status.innerText = 'Status: Recording finished. Download link ready!';
+          dlArea.innerHTML = `<a href="${url}" download="studio-video.webm" class="dl-btn">⬇ Download Video</a>`;
+          status.innerText = 'Video ready! Tap Download Video above.';
+          btn.innerText = '▶ Play & Auto-Record Video';
+          btn.classList.remove('recording');
+          audioEl.pause();
         };
+
         recorder.start();
         isRecording = true;
-        recBtn.innerText = '⏹ Stop & Save';
-        status.innerText = 'Status: Recording animation + audio...';
-      } catch (err) {
-        status.innerText = 'Status: Browser blocked recording/CORS. Use screen recorder or direct CORS-enabled video.';
+        btn.innerText = '⏹ Stop & Save Now';
+        btn.classList.add('recording');
+        status.innerText = 'Recording video + audio...';
+
+        audioEl.currentTime = 0;
+        await audioEl.play();
+        audioEl.onended = () => {
+          if (isRecording) { isRecording = false; recorder.stop(); }
+        };
+      } catch (e) {
+        status.innerText = 'Recording error: ' + e.message;
       }
     } else {
-      recorder.stop();
       isRecording = false;
-      recBtn.innerText = '⏺ Record & Merge';
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      audioEl.pause();
     }
   }
 </script>
