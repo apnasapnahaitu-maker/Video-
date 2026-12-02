@@ -30,12 +30,17 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;line
 .primary-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .secondary-btn{width:100%;padding:13px;margin-top:12px;border:1px solid #475569;border-radius:13px;background:rgba(15,23,42,.9);color:#e2e8f0;font-size:.92rem;font-weight:700;cursor:pointer}
 .download-btn{display:block;width:100%;padding:15px;margin-top:14px;border-radius:13px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;text-align:center;text-decoration:none;font-weight:800;font-size:1rem;box-shadow:0 12px 26px rgba(16,185,129,.35)}
+.result-video{display:block;width:100%;max-height:480px;margin-top:14px;border-radius:12px;background:#000}
 .status{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(3,7,18,.85);border-left:4px solid #38bdf8;font-size:.85rem;color:#cbd5e1}
 .progress{height:7px;border-radius:99px;background:rgba(148,163,184,.18);margin-top:10px;overflow:hidden}
 .progress>div{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#06b6d4,#10b981);transition:width .25s linear}
-.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:560px;margin:14px auto 0;border-radius:15px;overflow:hidden;background:#000;border:1px solid var(--line)}
-.stage.landscape{aspect-ratio:16/9;max-height:340px}
-canvas,iframe{width:100%;height:100%;display:block;border:none;background:#000}
+.stage{position:relative;width:min(100%,340px);aspect-ratio:9/16;margin:14px auto 0;border-radius:15px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
+.stage.landscape{width:100%;aspect-ratio:16/9}
+/* Recording layout used by screen-share capture: the stage fills the viewport, the rest of the page is blacked out */
+.stage.rec{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));aspect-ratio:auto;border-radius:0;z-index:9999;box-shadow:0 0 0 200vmax #000}
+.stage.landscape.rec{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16))}
+canvas{width:100%;height:100%;display:block;background:#000}
+iframe{position:absolute;left:0;top:0;border:none;background:#000;transform-origin:0 0}
 .hint{font-size:.76rem;color:#64748b;margin-top:5px;line-height:1.4}
 .mode-note{font-size:.78rem;color:#a5b4fc;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(99,102,241,.1)}
 </style>
@@ -57,9 +62,17 @@ canvas,iframe{width:100%;height:100%;display:block;border:none;background:#000}
   <select id="engineSelect" onchange="engineChanged()">
    <option value="js">JavaScript Canvas</option>
    <option value="python">Python Canvas (Pyodide)</option>
-   <option value="html">HTML / CSS / JS (Screen Record)</option>
+   <option value="html">HTML / CSS / JS (Full Page)</option>
   </select>
   <div class="mode-note" id="modeNote"></div>
+
+  <div id="htmlMethodWrap" style="display:none">
+   <label>HTML Capture Method</label>
+   <select id="htmlMethod">
+    <option value="auto">Auto (screen share if supported, otherwise direct render)</option>
+    <option value="direct">Direct render (no screen share, works on phones)</option>
+   </select>
+  </div>
 
   <label>Aspect Ratio</label>
   <div class="row-2">
@@ -69,21 +82,23 @@ canvas,iframe{width:100%;height:100%;display:block;border:none;background:#000}
 
   <label>Paste Your Code</label>
   <textarea id="codeBox" placeholder="Paste your code here..."></textarea>
-  <div class="hint">Canvas mode gives you: ctx, width, height, time. Width and height are fixed (720x1280 or 1280x720), so your titles keep the same size on every phone.</div>
+  <div class="hint">Canvas modes give you: ctx, width, height, time, canvas. Either write per-frame code, or define function draw(ctx, width, height, time). Size is fixed (720x1280 or 1280x720). If you paste a full HTML page, the HTML engine is selected automatically.</div>
 
   <label>Audio Source</label>
   <select id="audioSourceMode" onchange="toggleAudioInput()">
+   <option value="none">No Audio (silent video)</option>
    <option value="file">Upload Audio File (MP3 / WAV / M4A)</option>
    <option value="synth">Code-Generated Ambient Audio</option>
   </select>
 
-  <div id="audioFileWrap">
+  <div id="audioFileWrap" style="display:none">
    <label>Choose Audio File</label>
    <input type="file" id="audioFile" accept="audio/*" />
+   <div class="hint">If no file is chosen, the video is recorded without audio.</div>
   </div>
-  <div id="synthDurationWrap" style="display:none">
-   <label>Generated Audio Duration (Seconds)</label>
-   <input type="number" id="synthDuration" value="15" min="3" max="600" />
+  <div id="durationWrap">
+   <label>Video Duration (Seconds)</label>
+   <input type="number" id="synthDuration" value="15" min="1" max="600" />
   </div>
 
   <button class="primary-btn" onclick="generateVideo()">⚡ Generate Video</button>
@@ -107,43 +122,50 @@ canvas,iframe{width:100%;height:100%;display:block;border:none;background:#000}
 </div>
 
 <audio id="audioPlayer" style="display:none" preload="auto"></audio>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
 <script>
-const canvas=document.getElementById('canvasEl');
-const ctx=canvas.getContext('2d');
-const iframe=document.getElementById('iframeEl');
-const audioPlayer=document.getElementById('audioPlayer');
+const SOURCE_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=id=>document.getElementById(id);
+const canvas=$('canvasEl');
+const ctx=canvas.getContext('2d');
+const iframe=$('iframeEl');
+const audioPlayer=$('audioPlayer');
+const stageBox=$('stageBox');
 
 let ratio='9/16', pyodide=null, pyDraw=null, jsDraw=null;
-let animId=null, recorder=null, chunks=[], isRecording=false;
-let synthTimer=null, synthEndTimer=null, displayStream=null;
-let audioCtx=null, fileSourceNode=null, streamDest=null;
-let startAudioTime=0, totalDuration=0, runToken=0;
+let animId=null, recorder=null, chunks=[], isRecording=false, finalized=true, runToken=0;
+let synthTimer=null, endTimer=null, displayStream=null;
+let audioCtx=null, fileSourceNode=null, recDest=null, routeToRec=true;
+let totalDuration=0, clockStart=0, clockFile=false, lastUrl=null, lastAudioUrl=null;
 
 const SIZES={'9/16':{w:720,h:1280},'16/9':{w:1280,h:720}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* ---------- Audio plumbing ---------- */
 function ensureAudioContext(){
  if(!audioCtx){
   const C=window.AudioContext||window.webkitAudioContext;
   audioCtx=new C();
-  streamDest=audioCtx.createMediaStreamDestination();
  }
  if(audioCtx.state==='suspended') audioCtx.resume();
 }
 
-function connectFileAudio(){
+// Returns a MediaStreamDestination (or null when there is no audio to record)
+function prepareAudio(mode,toRecorder){
+ recDest=null;
+ routeToRec=toRecorder;
+ if(mode==='none') return null;
  ensureAudioContext();
- if(!fileSourceNode){
-  fileSourceNode=audioCtx.createMediaElementSource(audioPlayer);
-  fileSourceNode.connect(streamDest);
+ recDest=audioCtx.createMediaStreamDestination();
+ if(mode==='file'){
+  if(!fileSourceNode) fileSourceNode=audioCtx.createMediaElementSource(audioPlayer);
+  try{fileSourceNode.disconnect()}catch(e){}
+  if(toRecorder) fileSourceNode.connect(recDest);
   fileSourceNode.connect(audioCtx.destination);
  }
+ return recDest;
 }
 
-function startSynthAudio(sec){
- ensureAudioContext();
- startAudioTime=audioCtx.currentTime;
+function startSynth(){
  const notes=[261.63,329.63,392,523.25,392,329.63];
  let step=0;
  function note(){
@@ -156,26 +178,28 @@ function startSynthAudio(sec){
   g.gain.setValueAtTime(.0001,now);
   g.gain.exponentialRampToValueAtTime(.08,now+.12);
   g.gain.exponentialRampToValueAtTime(.0001,now+1.1);
-  osc.connect(g);g.connect(streamDest);g.connect(audioCtx.destination);
+  osc.connect(g);
+  if(routeToRec&&recDest) g.connect(recDest);
+  g.connect(audioCtx.destination);
   osc.start(now);osc.stop(now+1.15);
   step++;
  }
  note();
  synthTimer=setInterval(note,1200);
- synthEndTimer=setTimeout(()=>{if(isRecording) stopRecording()},sec*1000);
 }
 
-function stopSynthAudio(){
+function stopSynth(){
  clearInterval(synthTimer);synthTimer=null;
- clearTimeout(synthEndTimer);synthEndTimer=null;
 }
 
+/* ---------- UI helpers ---------- */
 function setRatio(r){
  ratio=r;
- $('stageBox').classList.toggle('landscape',r==='16/9');
+ stageBox.classList.toggle('landscape',r==='16/9');
  $('btn916').classList.toggle('active',r==='9/16');
  $('btn169').classList.toggle('active',r==='16/9');
  applyCanvasSize();
+ layoutIframe();
 }
 
 function applyCanvasSize(){
@@ -184,27 +208,42 @@ function applyCanvasSize(){
  canvas.height=s.h;
 }
 
+// The HTML page always lays out at the real video size and is scaled down to fit the preview
+function layoutIframe(){
+ const s=SIZES[ratio];
+ const cw=stageBox.clientWidth, ch=stageBox.clientHeight;
+ if(!cw||!ch) return;
+ const k=Math.min(cw/s.w,ch/s.h);
+ iframe.style.width=s.w+'px';
+ iframe.style.height=s.h+'px';
+ iframe.style.transform='scale('+k+')';
+ iframe.style.left=((cw-s.w*k)/2)+'px';
+ iframe.style.top=((ch-s.h*k)/2)+'px';
+}
+window.addEventListener('resize',layoutIframe);
+
 function engineChanged(){
  const e=$('engineSelect').value;
  const notes={
-  js:'JavaScript mode: canvas is recorded directly at fixed quality.',
-  python:'Python mode: Pyodide draws on the canvas, recorded directly.',
-  html:'HTML mode: when you press Generate, the browser asks you to share THIS tab. Choose this tab, and tick Share tab audio if shown. Your page is recorded exactly as you see it.'
+  js:'JavaScript mode: runs on a fixed-size canvas and is recorded directly. Per-frame code or a draw(ctx, width, height, time) function both work.',
+  python:'Python mode: Pyodide draws on the canvas, recorded directly. Per-frame code or a draw(ctx, width, height, time) function both work.',
+  html:'HTML mode: any HTML / CSS / JS page (or plain JS). On desktop Chrome or Edge you can record by sharing THIS tab; on phones and other browsers it is rendered directly, with no screen share needed.'
  };
  $('modeNote').textContent=notes[e];
+ $('htmlMethodWrap').style.display=e==='html'?'block':'none';
 }
 
 function toggleAudioInput(){
  const m=$('audioSourceMode').value;
  $('audioFileWrap').style.display=m==='file'?'block':'none';
- $('synthDurationWrap').style.display=m==='synth'?'block':'none';
+ $('durationWrap').style.display=m==='file'?'none':'block';
 }
 
 function setStatus(m){$('statusText').textContent='Status: '+m}
 function setProgress(p){$('progBar').style.width=Math.max(0,Math.min(100,p))+'%'}
 
 function copyCode(){
- const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ const html=SOURCE_HTML;
  const btn=$('copyBtn');
  const done=()=>{btn.textContent='✓ Copied';setTimeout(()=>btn.textContent='📋 Copy',1800)};
  if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -235,10 +274,19 @@ function backToSetup(){
  $('screenSetup').classList.add('active');
 }
 
+/* ---------- Recording control ---------- */
+function releaseDisplay(){
+ if(displayStream){
+  displayStream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});
+  displayStream=null;
+ }
+}
+
 function stopEverything(){
  runToken++;
  isRecording=false;
- stopSynthAudio();
+ stopSynth();
+ clearTimeout(endTimer);endTimer=null;
  cancelAnimationFrame(animId);
  audioPlayer.pause();
  audioPlayer.onended=null;
@@ -246,43 +294,57 @@ function stopEverything(){
   recorder.onstop=null;
   try{recorder.stop()}catch(e){}
  }
- if(displayStream){
-  displayStream.getTracks().forEach(t=>t.stop());
-  displayStream=null;
- }
+ recorder=null;
+ releaseDisplay();
+ stageBox.classList.remove('rec');
  iframe.srcdoc='';
  $('finishBtn').style.display='none';
+ layoutIframe();
 }
 
 function stopRecording(){
  isRecording=false;
- stopSynthAudio();
- if(recorder&&recorder.state!=='inactive') recorder.stop();
- else finalizeBlob();
+ stopSynth();
+ clearTimeout(endTimer);endTimer=null;
+ if(recorder&&recorder.state!=='inactive'){
+  try{recorder.stop()}catch(e){finalizeBlob()}
+ }else finalizeBlob();
 }
 
 function finishRecordingNow(){stopRecording()}
 
 function finalizeBlob(){
+ if(finalized) return;
+ finalized=true;
+ isRecording=false;
  cancelAnimationFrame(animId);
- stopSynthAudio();
+ stopSynth();
+ clearTimeout(endTimer);endTimer=null;
  audioPlayer.pause();
- if(displayStream){
-  displayStream.getTracks().forEach(t=>t.stop());
-  displayStream=null;
- }
+ releaseDisplay();
+ stageBox.classList.remove('rec');
+ layoutIframe();
  $('finishBtn').style.display='none';
  setProgress(100);
  if(!chunks.length){setStatus('Nothing was recorded. Please try again.');return}
- const blob=new Blob(chunks,{type:'video/webm'});
+ const type=(recorder&&recorder.mimeType)||'video/webm';
+ const ext=type.indexOf('mp4')>=0?'mp4':'webm';
+ const blob=new Blob(chunks,{type:type.split(';')[0]});
+ if(lastUrl) URL.revokeObjectURL(lastUrl);
  const url=URL.createObjectURL(blob);
+ lastUrl=url;
  const mb=(blob.size/1048576).toFixed(1);
- $('downloadBox').innerHTML='<a class="download-btn" href="'+url+'" download="studio-video.webm">⬇ Download Video ('+mb+' MB)</a>';
+ $('downloadBox').innerHTML=
+  '<video class="result-video" controls playsinline src="'+url+'"></video>'+
+  '<a class="download-btn" href="'+url+'" download="studio-video.'+ext+'">⬇ Download Video ('+mb+' MB)</a>';
  setStatus('Completed! Download button is ready below.');
 }
 
 function pickMime(){
- const list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const list=[
+  'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm',
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'
+ ];
  for(const m of list){
   if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m;
  }
@@ -290,39 +352,116 @@ function pickMime(){
 }
 
 function startRecorder(stream){
- chunks=[];
+ const mine=[];
+ chunks=mine;
+ finalized=false;
  const mime=pickMime();
  const opts={videoBitsPerSecond:6000000,audioBitsPerSecond:192000};
  if(mime) opts.mimeType=mime;
- try{recorder=new MediaRecorder(stream,opts)}
- catch(e){recorder=new MediaRecorder(stream)}
- recorder.ondataavailable=e=>{if(e.data&&e.data.size>0) chunks.push(e.data)};
- recorder.onstop=()=>finalizeBlob();
- recorder.start(1000);
+ let rec;
+ try{rec=new MediaRecorder(stream,opts)}
+ catch(e){rec=new MediaRecorder(stream)}
+ rec.ondataavailable=e=>{if(e.data&&e.data.size>0) mine.push(e.data)};
+ rec.onstop=()=>finalizeBlob();
+ recorder=rec;
+ rec.start(1000);
  isRecording=true;
  $('finishBtn').style.display='block';
 }
 
-async function loadAudioDuration(file){
- return new Promise(res=>{
-  const url=URL.createObjectURL(file);
-  audioPlayer.src=url;
-  audioPlayer.onloadedmetadata=()=>res(audioPlayer.duration||0);
-  audioPlayer.onerror=()=>res(0);
+/* ---------- Timeline (works with or without audio) ---------- */
+function getT(){
+ return clockFile?(audioPlayer.currentTime||0):(performance.now()-clockStart)/1000;
+}
+
+function waitCanPlay(){
+ return new Promise(r=>{
+  if(audioPlayer.readyState>=3) return r();
+  const done=()=>{audioPlayer.removeEventListener('canplay',done);r()};
+  audioPlayer.addEventListener('canplay',done);
+  setTimeout(r,2000);
  });
 }
 
+function loadAudioDuration(file){
+ return new Promise(res=>{
+  if(lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+  lastAudioUrl=URL.createObjectURL(file);
+  audioPlayer.onloadedmetadata=()=>{const d=audioPlayer.duration;res(isFinite(d)?d:0)};
+  audioPlayer.onerror=()=>res(0);
+  audioPlayer.src=lastAudioUrl;
+  audioPlayer.load();
+  setTimeout(()=>res(0),6000);
+ });
+}
+
+// Starts the recorder, audio (if any) and the end-of-video timer. Returns false if the run was cancelled.
+async function startMedia(stream,audioMode,myToken){
+ if(audioMode==='file'){
+  audioPlayer.currentTime=0;
+  await waitCanPlay();
+  if(myToken!==runToken) return false;
+ }
+ startRecorder(stream);
+ clockFile=false;
+ clockStart=performance.now();
+
+ if(audioMode==='file'){
+  try{
+   await audioPlayer.play();
+   if(myToken!==runToken) return false;
+   clockFile=true;
+   audioPlayer.onended=()=>{if(isRecording) setTimeout(stopRecording,400)};
+  }catch(e){
+   if(myToken!==runToken) return false;
+   setStatus('Audio could not be played. Recording without audio...');
+   audioMode='none';
+  }
+ }
+ if(audioMode==='synth') startSynth();
+
+ clockStart=performance.now();
+ if(clockFile){
+  if(totalDuration>0) endTimer=setTimeout(()=>{if(isRecording)stopRecording()},(totalDuration+2)*1000);
+ }else{
+  if(!(totalDuration>0)) totalDuration=15;
+  endTimer=setTimeout(()=>{if(isRecording)stopRecording()},totalDuration*1000+50);
+ }
+ return true;
+}
+
+/* ---------- Code detection ---------- */
+function isHtmlLike(c){
+ return /^\s*<(!doctype|html|head|body|div|canvas|style|script|svg|section|main|h[1-6]|p|span|img|button|link|meta|title)\b/i.test(c)||
+        /<\/(html|body|div|script|style|canvas|svg|p|span|h[1-6])>/i.test(c);
+}
+
+function normalizeHtml(c){
+ if(isHtmlLike(c)) return c;
+ // Plain JavaScript pasted into HTML mode: give it a full-size page with a canvas
+ return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><canvas id="canvas"></canvas><script>\n'+c+'\n<\/script></body></html>';
+}
+
+/* ---------- Generate ---------- */
 async function generateVideo(){
- const engine=$('engineSelect').value;
+ let engine=$('engineSelect').value;
  const code=$('codeBox').value;
- const audioMode=$('audioSourceMode').value;
+ let audioMode=$('audioSourceMode').value;
  const fileInput=$('audioFile');
+ const file=fileInput.files&&fileInput.files[0];
 
  if(!code.trim()){alert('Please paste some code first.');return}
- if(audioMode==='file'&&(!fileInput.files||!fileInput.files[0])){
-  alert('Please choose an audio file or switch to Code-Generated Audio.');
-  return;
+
+ // Full HTML pasted into a canvas engine -> switch to the HTML engine automatically
+ if(engine!=='html'&&isHtmlLike(code)){
+  engine='html';
+  $('engineSelect').value='html';
+  engineChanged();
  }
+
+ // Audio is optional: no file chosen simply means a silent video
+ if(audioMode==='file'&&!file) audioMode='none';
+ if(audioMode!=='none') ensureAudioContext();   // inside the click, so the browser allows audio
 
  stopEverything();
  const myToken=runToken;
@@ -331,164 +470,26 @@ async function generateVideo(){
  $('screenSetup').classList.remove('active');
  $('screenPreview').classList.add('active');
  applyCanvasSize();
+ layoutIframe();
 
  if(audioMode==='file'){
   setStatus('Reading audio file...');
-  totalDuration=await loadAudioDuration(fileInput.files[0]);
+  totalDuration=await loadAudioDuration(file);
  }else{
-  totalDuration=Math.max(3,Number($('synthDuration').value)||15);
+  totalDuration=Math.max(1,Number($('synthDuration').value)||15);
  }
  if(myToken!==runToken) return;
 
- if(engine==='html') await runHtmlMode(code,audioMode,fileInput,myToken);
- else await runCanvasMode(engine,code,audioMode,fileInput,myToken);
-}
-
-async function runCanvasMode(engine,code,audioMode,fileInput,myToken){
- iframe.style.display='none';
- canvas.style.display='block';
- jsDraw=null;pyDraw=null;
-
  try{
-  if(engine==='js'){
-   jsDraw=new Function('ctx','width','height','time',code);
-  }else{
-   setStatus('Loading Python runtime...');
-   if(!pyodide) pyodide=await loadPyodide();
-   if(myToken!==runToken) return;
-   const wrapped=code.includes('def draw(')?code:
-    'def draw(ctx, width, height, time):\n'+code.split('\n').map(l=>'    '+l).join('\n');
-   await pyodide.runPythonAsync(wrapped);
-   pyDraw=pyodide.globals.get('draw');
-  }
+  if(engine==='html') await runHtmlMode(code,audioMode,myToken);
+  else await runCanvasMode(engine,code,audioMode,myToken);
  }catch(err){
-  setStatus('Code Error: '+err.message);
-  return;
+  setStatus('Error: '+(err&&err.message?err.message:err));
  }
-
- ensureAudioContext();
- const stream=canvas.captureStream(30);
- streamDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-
- let clockStart=0;
- let useFile=audioMode==='file';
-
- if(useFile){
-  connectFileAudio();
-  audioPlayer.src=URL.createObjectURL(fileInput.files[0]);
-  audioPlayer.currentTime=0;
-  await new Promise(r=>{audioPlayer.oncanplaythrough=r;audioPlayer.load();setTimeout(r,1500)});
-  if(myToken!==runToken) return;
- }
-
- startRecorder(stream);
- setStatus('Recording audio & animation...');
-
- if(useFile){
-  try{await audioPlayer.play()}catch(e){setStatus('Tap Finish when done: '+e.message)}
-  audioPlayer.onended=()=>{if(isRecording) setTimeout(stopRecording,400)};
- }else{
-  startSynthAudio(totalDuration);
- }
- clockStart=performance.now();
-
- function render(){
-  if(!isRecording||myToken!==runToken) return;
-  let t;
-  if(useFile) t=audioPlayer.currentTime||0;
-  else t=audioCtx.currentTime-startAudioTime;
-  if(totalDuration>0) setProgress(t/totalDuration*100);
-  try{
-   ctx.save();
-   if(engine==='js'&&jsDraw) jsDraw(ctx,canvas.width,canvas.height,t);
-   else if(engine==='python'&&pyDraw) pyDraw(ctx,canvas.width,canvas.height,t);
-   ctx.restore();
-  }catch(e){setStatus('Render Error: '+e.message)}
-  animId=requestAnimationFrame(render);
- }
- render();
 }
 
-async function runHtmlMode(code,audioMode,fileInput,myToken){
- canvas.style.display='none';
- iframe.style.display='block';
-
- if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
-  setStatus('Screen recording is not supported on this browser. Use a desktop Chrome or Edge for HTML mode.');
-  iframe.srcdoc=code;
-  return;
- }
-
- setStatus('Choose THIS tab in the share dialog...');
- try{
-  displayStream=await navigator.mediaDevices.getDisplayMedia({
-   video:{frameRate:30},
-   audio:true,
-   preferCurrentTab:true
-  });
- }catch(e){
-  setStatus('Recording cancelled: '+e.message);
-  iframe.srcdoc=code;
-  return;
- }
- if(myToken!==runToken){
-  displayStream.getTracks().forEach(t=>t.stop());
-  return;
- }
-
- ensureAudioContext();
- const mixed=new MediaStream();
- displayStream.getVideoTracks().forEach(t=>mixed.addTrack(t));
-
- const mixDest=audioCtx.createMediaStreamDestination();
- const useFile=audioMode==='file';
- if(useFile){
-  if(!fileSourceNode){
-   fileSourceNode=audioCtx.createMediaElementSource(audioPlayer);
-  }
-  fileSourceNode.disconnect();
-  fileSourceNode.connect(mixDest);
-  fileSourceNode.connect(audioCtx.destination);
-  audioPlayer.src=URL.createObjectURL(fileInput.files[0]);
-  audioPlayer.currentTime=0;
- }
- if(displayStream.getAudioTracks().length){
-  const tabSrc=audioCtx.createMediaStreamSource(new MediaStream(displayStream.getAudioTracks()));
-  tabSrc.connect(mixDest);
- }
- mixDest.stream.getAudioTracks().forEach(t=>mixed.addTrack(t));
-
- iframe.srcdoc=code;
- await new Promise(r=>{iframe.onload=r;setTimeout(r,1500)});
- if(myToken!==runToken) return;
-
- startRecorder(mixed);
- setStatus('Recording your HTML page...');
-
- displayStream.getVideoTracks()[0].onended=()=>{if(isRecording) stopRecording()};
-
- if(useFile){
-  try{await audioPlayer.play()}catch(e){}
-  audioPlayer.onended=()=>{if(isRecording) setTimeout(stopRecording,400)};
- }else{
-  const dest=streamDest;
-  const oldDest=streamDest;
-  streamDest=mixDest;
-  startSynthAudio(totalDuration);
-  setTimeout(()=>{streamDest=oldDest},totalDuration*1000+500);
- }
-
- const t0=performance.now();
- (function tick(){
-  if(!isRecording||myToken!==runToken) return;
-  const t=useFile?(audioPlayer.currentTime||0):(performance.now()-t0)/1000;
-  if(totalDuration>0) setProgress(t/totalDuration*100);
-  animId=requestAnimationFrame(tick);
- })();
-}
-
-engineChanged();
-applyCanvasSize();
-</script>
-</body>
-</html>
+/* ---------- Python runtime (loaded only when needed) ---------- */
+function loadPyodideLib(){
+ if(window.loadPyodide) return Promise.resolve();
+ return new Promise((res,rej)=>{
+  cons
