@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple Code Studio</title>
+  <title>Simple Code Studio (Fixed)</title>
   <style>
     body {
       margin: 0;
@@ -14,38 +14,41 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
     }
     .container {
       width: 100%;
       max-width: 600px;
       background: #111827;
-      padding: 20px;
+      padding: 18px;
       border-radius: 12px;
       border: 1px solid #374151;
+      box-sizing: border-box;
     }
     .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    h2 { margin: 0; color: #6366f1; }
-    .copy-btn {
+    h2 { margin: 0; color: #6366f1; font-size: 1.15rem; }
+    .top-actions { display: flex; gap: 8px; }
+    .btn-mini {
       width: auto;
       margin: 0;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      background: #10b981;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      background: #1f2937;
       color: #fff;
-      border: none;
+      border: 1px solid #4b5563;
       border-radius: 6px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
     }
-    .copy-btn:hover { background: #059669; }
-    label { display: block; margin: 15px 0 5px; font-size: 0.9rem; color: #9ca3af; }
-    textarea, input[type="file"], select {
+    .btn-mini.copy { background: #10b981; border: none; }
+    label { display: block; margin: 14px 0 6px; font-size: 0.88rem; color: #9ca3af; }
+    textarea, input[type="file"], select, input[type="number"] {
       width: 100%;
       padding: 10px;
       background: #030712;
@@ -56,7 +59,7 @@
       box-sizing: border-box;
     }
     textarea { height: 180px; resize: vertical; }
-    button {
+    button.main-btn {
       width: 100%;
       padding: 14px;
       background: #4f46e5;
@@ -66,10 +69,31 @@
       font-size: 1rem;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 20px;
+      margin-top: 18px;
     }
-    button:hover { background: #4338ca; }
-    button.secondary { background: #374151; margin-top: 10px; }
+    button.stop-btn {
+      width: 100%;
+      padding: 13px;
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button.secondary {
+      width: 100%;
+      padding: 12px;
+      background: #374151;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
     #previewArea { display: none; text-align: center; }
     canvas {
       width: 100%;
@@ -77,10 +101,10 @@
       aspect-ratio: 9 / 16;
       background: #000;
       display: block;
-      margin: 15px auto;
+      margin: 14px auto;
       border-radius: 6px;
     }
-    .status { color: #9ca3af; font-size: 0.9rem; margin-top: 8px; }
+    .status { color: #cbd5e1; font-size: 0.88rem; margin-top: 8px; }
     .dl-btn {
       display: block;
       width: 100%;
@@ -91,7 +115,7 @@
       text-decoration: none;
       border-radius: 6px;
       font-weight: bold;
-      margin-top: 15px;
+      margin-top: 14px;
     }
   </style>
 </head>
@@ -100,7 +124,10 @@
 <div class="container" id="setupScreen">
   <div class="header-row">
     <h2>Simple Code Studio</h2>
-    <button type="button" class="copy-btn" id="copyBtn" onclick="copyStudioCode()">Copy Code</button>
+    <div class="top-actions">
+      <button type="button" class="btn-mini" onclick="refreshAll()">Refresh</button>
+      <button type="button" class="btn-mini copy" id="copyBtn" onclick="copyStudioCode()">Copy Code</button>
+    </div>
   </div>
 
   <label>Engine Mode</label>
@@ -115,7 +142,10 @@
   <label>Audio File (Optional)</label>
   <input type="file" id="audioInput" accept="audio/*">
 
-  <button type="button" onclick="startProcess()">Generate & Record</button>
+  <label>Max Duration if No Audio (Seconds, 0 = Manual Stop)</label>
+  <input type="number" id="maxSecInput" value="90" min="0" max="600">
+
+  <button type="button" class="main-btn" id="genBtn" onclick="startProcess()">Generate & Record</button>
 </div>
 
 <div class="container" id="previewArea">
@@ -123,14 +153,23 @@
   <div class="status" id="statusMsg">Initializing...</div>
   <canvas id="VisualCanvas" width="720" height="1280"></canvas>
   <div id="actionArea"></div>
+  <button type="button" class="stop-btn" id="stopBtn" onclick="stopRecordingNow()">⏹ Stop & Save Video</button>
   <button type="button" class="secondary" onclick="resetStudio()">← Back to Editor</button>
 </div>
 
-<audio id="audioElement" style="display: none;"></audio>
-<iframe id="sandbox" style="display: none;"></iframe>
+<audio id="audioElement" style="display:none;"></audio>
+<iframe id="sandbox" style="display:none;"></iframe>
 
 <script>
-  let recorder, chunks = [], animId, audioCtx, destStream;
+  let recorder = null;
+  let chunks = [];
+  let animId = null;
+  let autoStopTimer = null;
+  let audioCtx = null;
+  let destStream = null;
+  let audioSourceNode = null;
+  let isFinalized = false;
+
   const canvas = document.getElementById('VisualCanvas');
   const ctx = canvas.getContext('2d');
   const audioEl = document.getElementById('audioElement');
@@ -140,18 +179,46 @@
     document.getElementById('statusMsg').innerText = "Status: " + msg;
   }
 
+  function clearTimers() {
+    if (animId) cancelAnimationFrame(animId);
+    if (autoStopTimer) clearTimeout(autoStopTimer);
+    animId = null;
+    autoStopTimer = null;
+  }
+
+  function refreshAll() {
+    resetStudio();
+    document.getElementById('codeInput').value = '';
+    document.getElementById('audioInput').value = '';
+    document.getElementById('maxSecInput').value = '90';
+  }
+
+  function resetStudio() {
+    clearTimers();
+    audioEl.pause();
+    audioEl.onended = null;
+    if (recorder && recorder.state !== 'inactive') {
+      try { recorder.stop(); } catch (e) {}
+    }
+    recorder = null;
+    document.getElementById('setupScreen').style.display = 'block';
+    document.getElementById('previewArea').style.display = 'none';
+    document.getElementById('actionArea').innerHTML = '';
+    document.getElementById('stopBtn').style.display = 'block';
+    iframe.srcdoc = '';
+  }
+
   function copyStudioCode() {
     const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const btn = document.getElementById('copyBtn');
-    const onCopied = () => {
+    const done = () => {
       btn.innerText = "✓ Copied";
       setTimeout(() => { btn.innerText = "Copy Code"; }, 1800);
     };
-
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fullHtml).then(onCopied).catch(() => fallbackCopy(fullHtml, onCopied));
+      navigator.clipboard.writeText(fullHtml).then(done).catch(() => fallbackCopy(fullHtml, done));
     } else {
-      fallbackCopy(fullHtml, onCopied);
+      fallbackCopy(fullHtml, done);
     }
   }
 
@@ -165,22 +232,13 @@
     cb();
   }
 
-  function resetStudio() {
-    if (animId) cancelAnimationFrame(animId);
-    audioEl.pause();
-    if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop(); } catch (e) {}
-    }
-    document.getElementById('setupScreen').style.display = 'block';
-    document.getElementById('previewArea').style.display = 'none';
-    document.getElementById('actionArea').innerHTML = '';
-    iframe.srcdoc = '';
-  }
-
   async function setupAudio() {
     const file = document.getElementById('audioInput').files[0];
     if (!file) return false;
 
+    if (audioEl.src && audioEl.src.startsWith('blob:')) {
+      URL.revokeObjectURL(audioEl.src);
+    }
     audioEl.src = URL.createObjectURL(file);
     audioEl.currentTime = 0;
 
@@ -188,9 +246,9 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
       destStream = audioCtx.createMediaStreamDestination();
-      const source = audioCtx.createMediaElementSource(audioEl);
-      source.connect(destStream);
-      source.connect(audioCtx.destination);
+      audioSourceNode = audioCtx.createMediaElementSource(audioEl);
+      audioSourceNode.connect(destStream);
+      audioSourceNode.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') {
       await audioCtx.resume().catch(() => {});
@@ -198,91 +256,131 @@
     return true;
   }
 
-  async function startProcess() {
-    const engine = document.getElementById('engineSelect').value;
-    const code = document.getElementById('codeInput').value;
-    const hasAudio = await setupAudio();
-
-    document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('previewArea').style.display = 'block';
-
-    setStatus("Preparing stream...");
-
-    const stream = canvas.captureStream(30);
-    if (hasAudio && destStream) {
-      destStream.stream.getAudioTracks().forEach(track => stream.addTrack(track));
-    }
-
-    try {
-      recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' });
-    } catch (e) {
-      recorder = new MediaRecorder(stream);
-    }
-
-    chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = finalize;
-
-    recorder.start(250);
-
-    if (engine === 'html') {
-      iframe.srcdoc = code;
-      setStatus("Rendering HTML...");
-      setTimeout(() => {
-        if (recorder && recorder.state !== 'inactive') recorder.stop();
-      }, 10000);
-    } else {
-      if (hasAudio) {
-        setStatus("Recording Canvas with Audio...");
-        audioEl.play().catch(() => {});
-        audioEl.onended = () => {
-          if (recorder && recorder.state !== 'inactive') recorder.stop();
-        };
-      } else {
-        setStatus("Recording Canvas (No Audio)...");
-        setTimeout(() => {
-          if (recorder && recorder.state !== 'inactive') recorder.stop();
-        }, 10000);
+  function stopRecordingNow() {
+    clearTimers();
+    audioEl.pause();
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.requestData();
+        recorder.stop();
+      } catch (e) {
+        finalize();
       }
-      runCanvasLoop(code);
+    } else {
+      finalize();
     }
   }
 
-  function runCanvasLoop(userCode) {
-    const startTime = performance.now();
+  async function startProcess() {
+    const genBtn = document.getElementById('genBtn');
+    genBtn.disabled = true;
+
     try {
-      const userFn = new Function('ctx', 'width', 'height', 'time', userCode);
+      clearTimers();
+      isFinalized = false;
+      const engine = document.getElementById('engineSelect').value;
+      const code = document.getElementById('codeInput').value;
+      const maxSec = Math.max(0, Number(document.getElementById('maxSecInput').value) || 0);
+      const hasAudio = await setupAudio();
 
-      function render() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const t = (audioEl.src && !audioEl.paused)
-          ? audioEl.currentTime
-          : (performance.now() - startTime) / 1000;
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('previewArea').style.display = 'block';
+      document.getElementById('actionArea').innerHTML = '';
+      document.getElementById('stopBtn').style.display = 'block';
 
-        try {
-          userFn(ctx, canvas.width, canvas.height, t);
-        } catch (err) {
-          ctx.fillStyle = '#ff0000';
-          ctx.font = '30px sans-serif';
-          ctx.fillText("Execution Error: " + err.message, 50, 100);
-        }
+      setStatus("Preparing stream...");
 
-        if (recorder && recorder.state !== 'inactive') {
-          animId = requestAnimationFrame(render);
-        }
+      const stream = canvas.captureStream(30);
+      if (hasAudio && destStream && destStream.stream) {
+        destStream.stream.getAudioTracks().forEach(track => stream.addTrack(track));
       }
-      render();
+
+      const preferredMime = ['video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+
+      chunks = [];
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = finalize;
+
+      recorder.start(500);
+
+      if (engine === 'html') {
+        iframe.srcdoc = code;
+        setStatus("Rendering HTML...");
+        if (maxSec > 0) {
+          autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
+        }
+      } else {
+        if (hasAudio) {
+          setStatus("Recording Canvas with Audio...");
+          await audioEl.play().catch(err => setStatus("Audio play issue: " + err.message));
+          audioEl.onended = () => stopRecordingNow();
+        } else {
+          setStatus(maxSec > 0 ? `Recording Canvas (${maxSec}s)...` : "Recording Canvas (Tap Stop when done)...");
+          if (maxSec > 0) {
+            autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
+          }
+        }
+        runCanvasLoop(code, hasAudio);
+      }
+    } catch (err) {
+      setStatus("Start error: " + err.message);
+    } finally {
+      genBtn.disabled = false;
+    }
+  }
+
+  function runCanvasLoop(userCode, hasAudio) {
+    const startTime = performance.now();
+    let userFn;
+
+    try {
+      userFn = new Function('ctx', 'width', 'height', 'time', userCode);
     } catch (err) {
       setStatus("Syntax Error: " + err.message);
+      return;
     }
+
+    function render() {
+      if (!recorder || recorder.state === 'inactive') return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const t = (hasAudio && !audioEl.paused && audioEl.currentTime > 0)
+        ? audioEl.currentTime
+        : (performance.now() - startTime) / 1000;
+
+      try {
+        userFn(ctx, canvas.width, canvas.height, t);
+      } catch (err) {
+        ctx.fillStyle = '#ff0000';
+        ctx.font = '28px sans-serif';
+        ctx.fillText("Execution Error: " + err.message, 40, 100);
+      }
+
+      animId = requestAnimationFrame(render);
+    }
+
+    render();
   }
 
   function finalize() {
-    setStatus("Processing complete!");
+    if (isFinalized) return;
+    isFinalized = true;
+    clearTimers();
+    document.getElementById('stopBtn').style.display = 'none';
+
+    if (!chunks.length) {
+      setStatus("No video frames recorded.");
+      return;
+    }
+
     const blob = new Blob(chunks, { type: 'video/webm' });
     const url = URL.createObjectURL(blob);
     document.getElementById('actionArea').innerHTML =
       `<a href="${url}" download="generated_video.webm" class="dl-btn">⬇ Download Video</a>`;
+    setStatus("Processing complete! Ready to download.");
   }
 </script>
 
