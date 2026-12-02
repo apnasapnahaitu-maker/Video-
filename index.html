@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #050814;
-      --panel: rgba(15, 23, 42, 0.96);
-      --border: rgba(99, 102, 241, 0.35);
+      --panel: #0f172a;
+      --border: #334155;
       --accent: #6366f1;
       --accent2: #06b6d4;
       --green: #10b981;
@@ -20,10 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.14), transparent 45%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 14px;
@@ -41,16 +38,14 @@
       padding: 12px 14px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 14px;
     }
 
     .brand {
       font-weight: 800;
       font-size: 1rem;
-      background: linear-gradient(90deg, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #38bdf8;
     }
 
     .top-btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -59,24 +54,22 @@
       padding: 8px 12px;
       background: #1e293b;
       color: #f8fafc;
-      border: 1px solid #334155;
+      border: 1px solid #475569;
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.8rem;
       cursor: pointer;
     }
 
-    .btn-sm:hover { border-color: var(--accent2); }
-    .btn-sm.copy { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
-    .btn-sm.hist { background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; color: #fff; }
+    .btn-sm.copy { background: #059669; border: none; color: #fff; }
+    .btn-sm.hist { background: #4f46e5; border: none; color: #fff; }
 
     .card {
       display: none;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .card.active { display: block; }
@@ -91,7 +84,7 @@
       font-weight: 600;
     }
 
-    textarea, input[type="file"], select {
+    textarea, input[type="file"] {
       width: 100%;
       padding: 11px 12px;
       background: #030712;
@@ -104,7 +97,7 @@
 
     textarea {
       min-height: 200px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: monospace;
       color: #7dd3fc;
       line-height: 1.45;
       resize: vertical;
@@ -125,7 +118,7 @@
     .ratio-btn.active {
       color: #fff;
       border-color: #818cf8;
-      background: rgba(99, 102, 241, 0.25);
+      background: #1e1b4b;
     }
 
     .btn-main {
@@ -197,7 +190,7 @@
       width: 100%;
       padding: 15px;
       margin-top: 14px;
-      background: linear-gradient(135deg, #059669, #10b981);
+      background: #059669;
       color: #fff;
       text-align: center;
       text-decoration: none;
@@ -245,7 +238,7 @@
     </div>
 
     <label>Paste Any Code (HTML, JS, CSS Mix, or Canvas Script)</label>
-    <textarea id="codeInput" placeholder="Paste any HTML, JS, CSS, or Canvas animation code here..."></textarea>
+    <textarea id="codeInput" placeholder="Paste any HTML, JS, CSS, or Canvas code here..."></textarea>
 
     <label>Background Video or Image (Optional)</label>
     <input type="file" id="bgMediaInput" accept="video/*,image/*" />
@@ -279,17 +272,14 @@
   </div>
 </div>
 
-<!-- Hidden elements for media playback and HTML extraction -->
 <audio id="audioPlayer" style="display:none;"></audio>
 <video id="bgVideoPlayer" muted loop playsinline style="display:none;"></video>
-<iframe id="sandboxFrame" style="display:none;"></iframe>
 
 <script>
   const canvas = document.getElementById('mainCanvas');
   const ctx = canvas.getContext('2d');
   const audioEl = document.getElementById('audioPlayer');
   const bgVideoEl = document.getElementById('bgVideoPlayer');
-  const sandboxFrame = document.getElementById('sandboxFrame');
 
   let ratio = '9/16';
   let recorder = null;
@@ -300,7 +290,7 @@
   let audioSource = null;
   let streamDest = null;
   let bgImageObj = null;
-  let bgMediaType = 'none'; // 'none' | 'image' | 'video'
+  let bgMediaType = 'none';
 
   /* ---------------- IndexedDB History ---------------- */
   const DB_NAME = 'UniversalStudioHistoryDB';
@@ -330,9 +320,7 @@
         sizeMB: (blob.size / (1024 * 1024)).toFixed(2),
         blob: blob
       });
-    } catch (e) {
-      console.warn('History save skipped:', e);
-    }
+    } catch (e) {}
   }
 
   async function openHistory() {
@@ -504,7 +492,6 @@
     const w = canvas.width;
     const h = canvas.height;
     if (bgMediaType === 'image' && bgImageObj) {
-      // Smooth Ken Burns subtle zoom
       const zoom = 1 + Math.sin(t * 0.25) * 0.04;
       const iw = bgImageObj.width;
       const ih = bgImageObj.height;
@@ -526,11 +513,11 @@
     }
   }
 
-  /* ---------------- Universal Code Compiler (Auto-Detects HTML/JS/CSS) ---------------- */
+  /* ---------------- Universal Code Compiler ---------------- */
   function buildUniversalRenderer(rawCode) {
     const code = (rawCode || '').trim();
     if (!code) {
-      return (t) => {
+      return () => {
         if (bgMediaType === 'none') {
           ctx.fillStyle = '#050814';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -538,21 +525,18 @@
       };
     }
 
-    // Case A: User pasted mixed HTML / CSS / JS (contains HTML tags)
+    // 1. Mixed HTML / CSS / JS code
     if (/<[a-z][\s\S]*>/i.test(code)) {
-      // Extract inline <script> logic if it uses canvas/CUES, or render HTML text/styles cleanly
-      const scriptBlocks = [];
+      const scripts = [];
       code.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, (_, js) => {
-        scriptBlocks.push(js);
+        scripts.push(js);
         return '';
       });
 
-      const joinedScripts = scriptBlocks.join('\n');
-      // Check if the HTML has a canvas script we can adapt directly
-      if (/getContext\s*\(\s*['"]2d['"]\s*\)/.test(joinedScripts) && /CUES\s*=/.test(joinedScripts)) {
+      const joined = scripts.join('\n');
+      if (/getContext\s*\(\s*['"]2d['"]\s*\)/.test(joined) && /CUES\s*=/.test(joined)) {
         try {
-          // Strip DOM setup lines and bind g/ctx, W/width, H/height
-          const adapted = joinedScripts
+          const adapted = joined
             .replace(/const\s+cv\s*=[\s\S]*?;/g, '')
             .replace(/const\s+aud\s*=[\s\S]*?;/g, '')
             .replace(/const\s+\$\s*=[\s\S]*?;/g, '')
@@ -575,12 +559,9 @@
             }
           `);
           return (t) => fn(ctx, canvas.width, canvas.height, t, canvas);
-        } catch (e) {
-          // Fallback to HTML text/style renderer below
-        }
+        } catch (e) {}
       }
 
-      // Generic HTML + CSS visual renderer onto Canvas
       const styleMatch = code.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
       const bodyMatch = code.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
       const bodyHtml = bodyMatch ? bodyMatch[1] : code;
@@ -622,7 +603,7 @@
       };
     }
 
-    // Case B: Pure JavaScript Canvas code (expects ctx, width, height, time)
+    // 2. Direct JavaScript Canvas script
     const jsFn = new Function('ctx', 'width', 'height', 'time', 'canvas', code);
     return (t) => jsFn(ctx, canvas.width, canvas.height, t, canvas);
   }
@@ -638,4 +619,46 @@
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
-    
+      streamDest = audioCtx.createMediaStreamDestination();
+      audioSource = audioCtx.createMediaElementSource(audioEl);
+      audioSource.connect(streamDest);
+      audioSource.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return true;
+  }
+
+  /* ---------------- Main Render & Recording ---------------- */
+  async function startRender() {
+    stopAll(false);
+    resizeCanvas();
+
+    const code = document.getElementById('codeInput').value;
+    let drawUserFrame;
+    try {
+      drawUserFrame = buildUniversalRenderer(code);
+    } catch (err) {
+      alert('Code syntax error: ' + err.message);
+      return;
+    }
+
+    showScreen('screenPreview');
+    document.getElementById('stopBtn').style.display = 'block';
+    setStatus('Preparing media & recorder...');
+
+    await prepareBackgroundMedia();
+    const hasAudio = setupAudioGraph();
+
+    const stream = canvas.captureStream(30);
+    if (hasAudio && streamDest && streamDest.stream) {
+      streamDest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+    }
+
+    chunks = [];
+    const mime = ['video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chu
