@@ -1,637 +1,494 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Code-to-Video Studio</title>
-  <style>
-    :root {
-      --bg: #050814;
-      --card: rgba(15, 22, 46, 0.92);
-      --card-border: rgba(99, 102, 241, 0.28);
-      --accent: #6366f1;
-      --accent-2: #06b6d4;
-      --success: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 14px;
-      min-height: 100vh;
-    }
-
-    .wrap { max-width: 660px; margin: 0 auto; }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      backdrop-filter: blur(10px);
-    }
-
-    .brand {
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.3px;
-      background: linear-gradient(90deg, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .top-actions { display: flex; gap: 8px; }
-
-    .small-btn {
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(15, 23, 42, 0.9);
-      color: #e2e8f0;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .small-btn:hover {
-      border-color: var(--accent-2);
-      transform: translateY(-1px);
-    }
-
-    .small-btn.copy {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border: none;
-      color: #fff;
-    }
-
-    .small-btn.copied {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-    }
-
-    .screen {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      animation: rise 0.25s ease;
-    }
-
-    .screen.active { display: block; }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    h2 {
-      font-size: 1.1rem;
-      color: #e2e8f0;
-      margin-bottom: 10px;
-    }
-
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    select, input[type="file"], textarea {
-      width: 100%;
-      padding: 11px 12px;
-      background: rgba(3, 7, 18, 0.9);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      color: #f8fafc;
-      font-size: 0.86rem;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    select:focus, textarea:focus, input[type="file"]:focus {
-      border-color: var(--accent-2);
-    }
-
-    textarea {
-      min-height: 190px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      line-height: 1.45;
-      color: #7dd3fc;
-      resize: vertical;
-    }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .choice-btn {
-      padding: 11px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: rgba(3, 7, 18, 0.85);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .choice-btn.active {
-      color: #fff;
-      border-color: #818cf8;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(6, 182, 212, 0.2));
-      box-shadow: 0 0 18px rgba(99, 102, 241, 0.25);
-    }
-
-    .primary-btn {
-      width: 100%;
-      padding: 15px;
-      margin-top: 18px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5, #06b6d4);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
-      transition: transform 0.15s ease, filter 0.2s ease;
-    }
-
-    .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-
-    .secondary-btn {
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border: 1px solid #475569;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.9);
-      color: #e2e8f0;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .download-btn {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      margin-top: 14px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      text-align: center;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 1rem;
-      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
-    }
-
-    .status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(3, 7, 18, 0.85);
-      border-left: 4px solid #38bdf8;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-
-    .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 540px;
-      margin: 14px auto 0;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #000;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .stage.landscape {
-      aspect-ratio: 16 / 9;
-      max-height: 320px;
-    }
-
-    canvas, iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: none;
-    }
-
-    .hint {
-      font-size: 0.76rem;
-      color: #64748b;
-      margin-top: 5px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Code-to-Video Studio</title>
+<style>
+:root{--bg:#04060f;--card:rgba(14,20,44,.78);--line:rgba(139,148,255,.28);--a:#7c3aed;--b:#06b6d4;--ok:#10b981;--text:#f8fafc;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 12% 8%,rgba(124,58,237,.30),transparent 42%),radial-gradient(circle at 88% 18%,rgba(6,182,212,.24),transparent 45%),radial-gradient(circle at 50% 100%,rgba(236,72,153,.16),transparent 50%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px;min-height:100vh}
+.wrap{max-width:680px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px)}
+.brand{font-weight:900;font-size:1.05rem;background:linear-gradient(90deg,#38bdf8,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-actions{display:flex;gap:8px}
+.small-btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.9);color:#e2e8f0;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+.small-btn:hover{border-color:var(--b);transform:translateY(-1px)}
+.small-btn.copy{background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff}
+.screen{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);backdrop-filter:blur(14px);animation:rise .3s ease}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2{font-size:1.1rem;color:#e2e8f0;margin-bottom:10px}
+label{display:block;margin:14px 0 6px;font-size:.84rem;color:var(--mut);font-weight:600}
+select,input[type=file],input[type=number],textarea{width:100%;padding:11px 12px;background:rgba(3,7,18,.9);border:1px solid #334155;border-radius:11px;color:#f8fafc;font-size:.86rem;outline:none;transition:.2s}
+select:focus,textarea:focus,input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(6,182,212,.15)}
+textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;color:#7dd3fc;resize:vertical}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-btn{padding:12px;border-radius:11px;border:1px solid #334155;background:rgba(3,7,18,.85);color:var(--mut);font-weight:700;font-size:.85rem;cursor:pointer;transition:.2s}
+.choice-btn.active{color:#fff;border-color:#a78bfa;background:linear-gradient(135deg,rgba(124,58,237,.4),rgba(6,182,212,.25));box-shadow:0 0 20px rgba(124,58,237,.3)}
+.primary-btn{width:100%;padding:15px;margin-top:18px;border:none;border-radius:13px;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 12px 28px rgba(124,58,237,.4);transition:.15s}
+.primary-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.secondary-btn{width:100%;padding:13px;margin-top:12px;border:1px solid #475569;border-radius:13px;background:rgba(15,23,42,.9);color:#e2e8f0;font-size:.92rem;font-weight:700;cursor:pointer}
+.download-btn{display:block;width:100%;padding:15px;margin-top:14px;border-radius:13px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;text-align:center;text-decoration:none;font-weight:800;font-size:1rem;box-shadow:0 12px 26px rgba(16,185,129,.35)}
+.status{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(3,7,18,.85);border-left:4px solid #38bdf8;font-size:.85rem;color:#cbd5e1}
+.progress{height:7px;border-radius:99px;background:rgba(148,163,184,.18);margin-top:10px;overflow:hidden}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#06b6d4,#10b981);transition:width .25s linear}
+.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:560px;margin:14px auto 0;border-radius:15px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.stage.landscape{aspect-ratio:16/9;max-height:340px}
+canvas,iframe{width:100%;height:100%;display:block;border:none;background:#000}
+.hint{font-size:.76rem;color:#64748b;margin-top:5px;line-height:1.4}
+.mode-note{font-size:.78rem;color:#a5b4fc;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(99,102,241,.1)}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar">
-    <div class="brand">✦ Code-to-Video Studio</div>
-    <div class="top-actions">
-      <button class="small-btn" id="refreshBtn" onclick="refreshApp()">↻ Refresh</button>
-      <button class="small-btn copy" id="copyBtn" onclick="copyCode()">📋 Copy</button>
-    </div>
+ <div class="topbar">
+  <div class="brand">✦ Code-to-Video Studio</div>
+  <div class="top-actions">
+   <button class="small-btn" onclick="refreshApp()">↻ Refresh</button>
+   <button class="small-btn copy" id="copyBtn" onclick="copyCode()">📋 Copy</button>
+  </div>
+ </div>
+
+ <div class="screen active" id="screenSetup">
+  <h2>1. Code & Audio Setup</h2>
+
+  <label>Code Engine</label>
+  <select id="engineSelect" onchange="engineChanged()">
+   <option value="js">JavaScript Canvas</option>
+   <option value="python">Python Canvas (Pyodide)</option>
+   <option value="html">HTML / CSS / JS (Screen Record)</option>
+  </select>
+  <div class="mode-note" id="modeNote"></div>
+
+  <label>Aspect Ratio</label>
+  <div class="row-2">
+   <button class="choice-btn active" id="btn916" onclick="setRatio('9/16')">📱 9:16 Shorts</button>
+   <button class="choice-btn" id="btn169" onclick="setRatio('16/9')">🖥️ 16:9 YouTube</button>
   </div>
 
-  <!-- Screen 1: Input & Setup -->
-  <div class="screen active" id="screenSetup">
-    <h2>1. Code & Audio Setup</h2>
+  <label>Paste Your Code</label>
+  <textarea id="codeBox" placeholder="Paste your code here..."></textarea>
+  <div class="hint">Canvas mode gives you: ctx, width, height, time. Width and height are fixed (720x1280 or 1280x720), so your titles keep the same size on every phone.</div>
 
-    <label>Code Engine</label>
-    <select id="engineSelect">
-      <option value="js">JavaScript Canvas</option>
-      <option value="python">Python Canvas (Pyodide)</option>
-      <option value="html">HTML / CSS / JS Preview</option>
-    </select>
+  <label>Audio Source</label>
+  <select id="audioSourceMode" onchange="toggleAudioInput()">
+   <option value="file">Upload Audio File (MP3 / WAV / M4A)</option>
+   <option value="synth">Code-Generated Ambient Audio</option>
+  </select>
 
-    <label>Aspect Ratio</label>
-    <div class="row-2">
-      <button class="choice-btn active" id="btn916" onclick="setRatio('9/16')">📱 9:16 Shorts</button>
-      <button class="choice-btn" id="btn169" onclick="setRatio('16/9')">🖥️ 16:9 YouTube</button>
-    </div>
-
-    <label>Paste Your Code</label>
-    <textarea id="codeBox" placeholder="Paste your code here..."></textarea>
-    <div class="hint">Canvas mode provides: ctx, width, height, time (and draw(ctx, width, height, time) in Python).</div>
-
-    <label>Audio Source</label>
-    <select id="audioSourceMode" onchange="toggleAudioInput()">
-      <option value="file">Upload Audio File (MP3 / WAV / M4A)</option>
-      <option value="synth">Code-Generated Ambient Chime Audio (No File Needed)</option>
-    </select>
-
-    <div id="audioFileWrap">
-      <label>Choose Audio File</label>
-      <input type="file" id="audioFile" accept="audio/*" />
-    </div>
-
-    <div id="synthDurationWrap" style="display:none;">
-      <label>Generated Audio Duration (Seconds)</label>
-      <input type="number" id="synthDuration" value="15" min="3" max="180"
-        style="width:100%;padding:11px 12px;background:rgba(3,7,18,0.9);border:1px solid #334155;border-radius:10px;color:#f8fafc;font-size:0.88rem;outline:none;" />
-    </div>
-
-    <button class="primary-btn" onclick="generateVideo()">⚡ Generate</button>
+  <div id="audioFileWrap">
+   <label>Choose Audio File</label>
+   <input type="file" id="audioFile" accept="audio/*" />
+  </div>
+  <div id="synthDurationWrap" style="display:none">
+   <label>Generated Audio Duration (Seconds)</label>
+   <input type="number" id="synthDuration" value="15" min="3" max="600" />
   </div>
 
-  <!-- Screen 2: Preview & Auto-Record -->
-  <div class="screen" id="screenPreview">
-    <h2>2. Preview & Recording</h2>
-    <div class="status" id="statusText">Status: Ready</div>
+  <button class="primary-btn" onclick="generateVideo()">⚡ Generate Video</button>
+ </div>
 
-    <div class="stage" id="stageBox">
-      <canvas id="canvasEl"></canvas>
-      <iframe id="iframeEl" style="display:none;"></iframe>
-    </div>
+ <div class="screen" id="screenPreview">
+  <h2>2. Preview & Recording</h2>
+  <div class="status" id="statusText">Status: Ready</div>
+  <div class="progress"><div id="progBar"></div></div>
 
-    <div id="downloadBox"></div>
-
-    <button class="primary-btn" id="finishBtn" style="display:none;background:linear-gradient(135deg,#d97706,#f59e0b);" onclick="finishRecordingNow()">
-      ⏹ Finish & Show Download
-    </button>
-
-    <button class="secondary-btn" onclick="backToSetup()">← Back to Code</button>
+  <div class="stage" id="stageBox">
+   <canvas id="canvasEl"></canvas>
+   <iframe id="iframeEl" style="display:none"></iframe>
   </div>
+
+  <div id="downloadBox"></div>
+
+  <button class="primary-btn" id="finishBtn" style="display:none;background:linear-gradient(135deg,#d97706,#f59e0b)" onclick="finishRecordingNow()">⏹ Finish & Show Download</button>
+  <button class="secondary-btn" onclick="backToSetup()">← Back to Code</button>
+ </div>
 </div>
 
-<audio id="audioPlayer" style="display:none;"></audio>
+<audio id="audioPlayer" style="display:none" preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
-
 <script>
-  const canvas = document.getElementById('canvasEl');
-  const ctx = canvas.getContext('2d');
-  const iframe = document.getElementById('iframeEl');
-  const audioPlayer = document.getElementById('audioPlayer');
+const canvas=document.getElementById('canvasEl');
+const ctx=canvas.getContext('2d');
+const iframe=document.getElementById('iframeEl');
+const audioPlayer=document.getElementById('audioPlayer');
+const $=id=>document.getElementById(id);
 
-  let ratio = '9/16';
-  let pyodide = null;
-  let pyDraw = null;
-  let jsDraw = null;
-  let animId = null;
-  let recorder = null;
-  let chunks = [];
-  let isRecording = false;
-  let synthTimer = null;
+let ratio='9/16', pyodide=null, pyDraw=null, jsDraw=null;
+let animId=null, recorder=null, chunks=[], isRecording=false;
+let synthTimer=null, synthEndTimer=null, displayStream=null;
+let audioCtx=null, fileSourceNode=null, streamDest=null;
+let startAudioTime=0, totalDuration=0, runToken=0;
 
-  let audioCtx = null;
-  let fileSourceNode = null;
-  let streamDest = null;
+const SIZES={'9/16':{w:720,h:1280},'16/9':{w:1280,h:720}};
 
-  function ensureAudioContext() {
-    if (!audioCtx) {
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioCtor();
-      streamDest = audioCtx.createMediaStreamDestination();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+function ensureAudioContext(){
+ if(!audioCtx){
+  const C=window.AudioContext||window.webkitAudioContext;
+  audioCtx=new C();
+  streamDest=audioCtx.createMediaStreamDestination();
+ }
+ if(audioCtx.state==='suspended') audioCtx.resume();
+}
+
+function connectFileAudio(){
+ ensureAudioContext();
+ if(!fileSourceNode){
+  fileSourceNode=audioCtx.createMediaElementSource(audioPlayer);
+  fileSourceNode.connect(streamDest);
+  fileSourceNode.connect(audioCtx.destination);
+ }
+}
+
+function startSynthAudio(sec){
+ ensureAudioContext();
+ startAudioTime=audioCtx.currentTime;
+ const notes=[261.63,329.63,392,523.25,392,329.63];
+ let step=0;
+ function note(){
+  if(!isRecording||!audioCtx) return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  osc.type='sine';
+  osc.frequency.setValueAtTime(notes[step%notes.length],now);
+  g.gain.setValueAtTime(.0001,now);
+  g.gain.exponentialRampToValueAtTime(.08,now+.12);
+  g.gain.exponentialRampToValueAtTime(.0001,now+1.1);
+  osc.connect(g);g.connect(streamDest);g.connect(audioCtx.destination);
+  osc.start(now);osc.stop(now+1.15);
+  step++;
+ }
+ note();
+ synthTimer=setInterval(note,1200);
+ synthEndTimer=setTimeout(()=>{if(isRecording) stopRecording()},sec*1000);
+}
+
+function stopSynthAudio(){
+ clearInterval(synthTimer);synthTimer=null;
+ clearTimeout(synthEndTimer);synthEndTimer=null;
+}
+
+function setRatio(r){
+ ratio=r;
+ $('stageBox').classList.toggle('landscape',r==='16/9');
+ $('btn916').classList.toggle('active',r==='9/16');
+ $('btn169').classList.toggle('active',r==='16/9');
+ applyCanvasSize();
+}
+
+function applyCanvasSize(){
+ const s=SIZES[ratio];
+ canvas.width=s.w;
+ canvas.height=s.h;
+}
+
+function engineChanged(){
+ const e=$('engineSelect').value;
+ const notes={
+  js:'JavaScript mode: canvas is recorded directly at fixed quality.',
+  python:'Python mode: Pyodide draws on the canvas, recorded directly.',
+  html:'HTML mode: when you press Generate, the browser asks you to share THIS tab. Choose this tab, and tick Share tab audio if shown. Your page is recorded exactly as you see it.'
+ };
+ $('modeNote').textContent=notes[e];
+}
+
+function toggleAudioInput(){
+ const m=$('audioSourceMode').value;
+ $('audioFileWrap').style.display=m==='file'?'block':'none';
+ $('synthDurationWrap').style.display=m==='synth'?'block':'none';
+}
+
+function setStatus(m){$('statusText').textContent='Status: '+m}
+function setProgress(p){$('progBar').style.width=Math.max(0,Math.min(100,p))+'%'}
+
+function copyCode(){
+ const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ const btn=$('copyBtn');
+ const done=()=>{btn.textContent='✓ Copied';setTimeout(()=>btn.textContent='📋 Copy',1800)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(html).then(done).catch(()=>fallbackCopy(html,done));
+ }else fallbackCopy(html,done);
+}
+
+function fallbackCopy(t,cb){
+ const ta=document.createElement('textarea');
+ ta.value=t;document.body.appendChild(ta);ta.select();
+ document.execCommand('copy');document.body.removeChild(ta);cb();
+}
+
+function refreshApp(){
+ stopEverything();
+ $('codeBox').value='';
+ $('audioFile').value='';
+ $('downloadBox').innerHTML='';
+ $('screenPreview').classList.remove('active');
+ $('screenSetup').classList.add('active');
+ setRatio('9/16');
+ setStatus('Refreshed & ready');
+}
+
+function backToSetup(){
+ stopEverything();
+ $('screenPreview').classList.remove('active');
+ $('screenSetup').classList.add('active');
+}
+
+function stopEverything(){
+ runToken++;
+ isRecording=false;
+ stopSynthAudio();
+ cancelAnimationFrame(animId);
+ audioPlayer.pause();
+ audioPlayer.onended=null;
+ if(recorder&&recorder.state!=='inactive'){
+  recorder.onstop=null;
+  try{recorder.stop()}catch(e){}
+ }
+ if(displayStream){
+  displayStream.getTracks().forEach(t=>t.stop());
+  displayStream=null;
+ }
+ iframe.srcdoc='';
+ $('finishBtn').style.display='none';
+}
+
+function stopRecording(){
+ isRecording=false;
+ stopSynthAudio();
+ if(recorder&&recorder.state!=='inactive') recorder.stop();
+ else finalizeBlob();
+}
+
+function finishRecordingNow(){stopRecording()}
+
+function finalizeBlob(){
+ cancelAnimationFrame(animId);
+ stopSynthAudio();
+ audioPlayer.pause();
+ if(displayStream){
+  displayStream.getTracks().forEach(t=>t.stop());
+  displayStream=null;
+ }
+ $('finishBtn').style.display='none';
+ setProgress(100);
+ if(!chunks.length){setStatus('Nothing was recorded. Please try again.');return}
+ const blob=new Blob(chunks,{type:'video/webm'});
+ const url=URL.createObjectURL(blob);
+ const mb=(blob.size/1048576).toFixed(1);
+ $('downloadBox').innerHTML='<a class="download-btn" href="'+url+'" download="studio-video.webm">⬇ Download Video ('+mb+' MB)</a>';
+ setStatus('Completed! Download button is ready below.');
+}
+
+function pickMime(){
+ const list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ for(const m of list){
+  if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m;
+ }
+ return '';
+}
+
+function startRecorder(stream){
+ chunks=[];
+ const mime=pickMime();
+ const opts={videoBitsPerSecond:6000000,audioBitsPerSecond:192000};
+ if(mime) opts.mimeType=mime;
+ try{recorder=new MediaRecorder(stream,opts)}
+ catch(e){recorder=new MediaRecorder(stream)}
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size>0) chunks.push(e.data)};
+ recorder.onstop=()=>finalizeBlob();
+ recorder.start(1000);
+ isRecording=true;
+ $('finishBtn').style.display='block';
+}
+
+async function loadAudioDuration(file){
+ return new Promise(res=>{
+  const url=URL.createObjectURL(file);
+  audioPlayer.src=url;
+  audioPlayer.onloadedmetadata=()=>res(audioPlayer.duration||0);
+  audioPlayer.onerror=()=>res(0);
+ });
+}
+
+async function generateVideo(){
+ const engine=$('engineSelect').value;
+ const code=$('codeBox').value;
+ const audioMode=$('audioSourceMode').value;
+ const fileInput=$('audioFile');
+
+ if(!code.trim()){alert('Please paste some code first.');return}
+ if(audioMode==='file'&&(!fileInput.files||!fileInput.files[0])){
+  alert('Please choose an audio file or switch to Code-Generated Audio.');
+  return;
+ }
+
+ stopEverything();
+ const myToken=runToken;
+ $('downloadBox').innerHTML='';
+ setProgress(0);
+ $('screenSetup').classList.remove('active');
+ $('screenPreview').classList.add('active');
+ applyCanvasSize();
+
+ if(audioMode==='file'){
+  setStatus('Reading audio file...');
+  totalDuration=await loadAudioDuration(fileInput.files[0]);
+ }else{
+  totalDuration=Math.max(3,Number($('synthDuration').value)||15);
+ }
+ if(myToken!==runToken) return;
+
+ if(engine==='html') await runHtmlMode(code,audioMode,fileInput,myToken);
+ else await runCanvasMode(engine,code,audioMode,fileInput,myToken);
+}
+
+async function runCanvasMode(engine,code,audioMode,fileInput,myToken){
+ iframe.style.display='none';
+ canvas.style.display='block';
+ jsDraw=null;pyDraw=null;
+
+ try{
+  if(engine==='js'){
+   jsDraw=new Function('ctx','width','height','time',code);
+  }else{
+   setStatus('Loading Python runtime...');
+   if(!pyodide) pyodide=await loadPyodide();
+   if(myToken!==runToken) return;
+   const wrapped=code.includes('def draw(')?code:
+    'def draw(ctx, width, height, time):\n'+code.split('\n').map(l=>'    '+l).join('\n');
+   await pyodide.runPythonAsync(wrapped);
+   pyDraw=pyodide.globals.get('draw');
   }
+ }catch(err){
+  setStatus('Code Error: '+err.message);
+  return;
+ }
 
-  function connectFileAudio() {
-    ensureAudioContext();
-    if (!fileSourceNode) {
-      fileSourceNode = audioCtx.createMediaElementSource(audioPlayer);
-      fileSourceNode.connect(streamDest);
-      fileSourceNode.connect(audioCtx.destination);
-    }
+ ensureAudioContext();
+ const stream=canvas.captureStream(30);
+ streamDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+
+ let clockStart=0;
+ let useFile=audioMode==='file';
+
+ if(useFile){
+  connectFileAudio();
+  audioPlayer.src=URL.createObjectURL(fileInput.files[0]);
+  audioPlayer.currentTime=0;
+  await new Promise(r=>{audioPlayer.oncanplaythrough=r;audioPlayer.load();setTimeout(r,1500)});
+  if(myToken!==runToken) return;
+ }
+
+ startRecorder(stream);
+ setStatus('Recording audio & animation...');
+
+ if(useFile){
+  try{await audioPlayer.play()}catch(e){setStatus('Tap Finish when done: '+e.message)}
+  audioPlayer.onended=()=>{if(isRecording) setTimeout(stopRecording,400)};
+ }else{
+  startSynthAudio(totalDuration);
+ }
+ clockStart=performance.now();
+
+ function render(){
+  if(!isRecording||myToken!==runToken) return;
+  let t;
+  if(useFile) t=audioPlayer.currentTime||0;
+  else t=audioCtx.currentTime-startAudioTime;
+  if(totalDuration>0) setProgress(t/totalDuration*100);
+  try{
+   ctx.save();
+   if(engine==='js'&&jsDraw) jsDraw(ctx,canvas.width,canvas.height,t);
+   else if(engine==='python'&&pyDraw) pyDraw(ctx,canvas.width,canvas.height,t);
+   ctx.restore();
+  }catch(e){setStatus('Render Error: '+e.message)}
+  animId=requestAnimationFrame(render);
+ }
+ render();
+}
+
+async function runHtmlMode(code,audioMode,fileInput,myToken){
+ canvas.style.display='none';
+ iframe.style.display='block';
+
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+  setStatus('Screen recording is not supported on this browser. Use a desktop Chrome or Edge for HTML mode.');
+  iframe.srcdoc=code;
+  return;
+ }
+
+ setStatus('Choose THIS tab in the share dialog...');
+ try{
+  displayStream=await navigator.mediaDevices.getDisplayMedia({
+   video:{frameRate:30},
+   audio:true,
+   preferCurrentTab:true
+  });
+ }catch(e){
+  setStatus('Recording cancelled: '+e.message);
+  iframe.srcdoc=code;
+  return;
+ }
+ if(myToken!==runToken){
+  displayStream.getTracks().forEach(t=>t.stop());
+  return;
+ }
+
+ ensureAudioContext();
+ const mixed=new MediaStream();
+ displayStream.getVideoTracks().forEach(t=>mixed.addTrack(t));
+
+ const mixDest=audioCtx.createMediaStreamDestination();
+ const useFile=audioMode==='file';
+ if(useFile){
+  if(!fileSourceNode){
+   fileSourceNode=audioCtx.createMediaElementSource(audioPlayer);
   }
+  fileSourceNode.disconnect();
+  fileSourceNode.connect(mixDest);
+  fileSourceNode.connect(audioCtx.destination);
+  audioPlayer.src=URL.createObjectURL(fileInput.files[0]);
+  audioPlayer.currentTime=0;
+ }
+ if(displayStream.getAudioTracks().length){
+  const tabSrc=audioCtx.createMediaStreamSource(new MediaStream(displayStream.getAudioTracks()));
+  tabSrc.connect(mixDest);
+ }
+ mixDest.stream.getAudioTracks().forEach(t=>mixed.addTrack(t));
 
-  function startCodeSynthAudio(durationSec) {
-    ensureAudioContext();
-    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
-    let step = 0;
+ iframe.srcdoc=code;
+ await new Promise(r=>{iframe.onload=r;setTimeout(r,1500)});
+ if(myToken!==runToken) return;
 
-    function playSoftNote() {
-      if (!isRecording || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+ startRecorder(mixed);
+ setStatus('Recording your HTML page...');
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+ displayStream.getVideoTracks()[0].onended=()=>{if(isRecording) stopRecording()};
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+ if(useFile){
+  try{await audioPlayer.play()}catch(e){}
+  audioPlayer.onended=()=>{if(isRecording) setTimeout(stopRecording,400)};
+ }else{
+  const dest=streamDest;
+  const oldDest=streamDest;
+  streamDest=mixDest;
+  startSynthAudio(totalDuration);
+  setTimeout(()=>{streamDest=oldDest},totalDuration*1000+500);
+ }
 
-      osc.connect(gain);
-      gain.connect(streamDest);
-      gain.connect(audioCtx.destination);
+ const t0=performance.now();
+ (function tick(){
+  if(!isRecording||myToken!==runToken) return;
+  const t=useFile?(audioPlayer.currentTime||0):(performance.now()-t0)/1000;
+  if(totalDuration>0) setProgress(t/totalDuration*100);
+  animId=requestAnimationFrame(tick);
+ })();
+}
 
-      osc.start(now);
-      osc.stop(now + 1.15);
-      step++;
-    }
-
-    playSoftNote();
-    synthTimer = setInterval(playSoftNote, 1200);
-
-    setTimeout(() => {
-      if (isRecording) stopRecording();
-    }, durationSec * 1000);
-  }
-
-  function stopCodeSynthAudio() {
-    if (synthTimer) {
-      clearInterval(synthTimer);
-      synthTimer = null;
-    }
-  }
-
-  function setRatio(newRatio) {
-    ratio = newRatio;
-    document.getElementById('stageBox').classList.toggle('landscape', ratio === '16/9');
-    document.getElementById('btn916').classList.toggle('active', ratio === '9/16');
-    document.getElementById('btn169').classList.toggle('active', ratio === '16/9');
-    resizeStage();
-  }
-
-  function resizeStage() {
-    const stage = document.getElementById('stageBox');
-    canvas.width = stage.clientWidth || 360;
-    canvas.height = stage.clientHeight || 640;
-  }
-
-  function toggleAudioInput() {
-    const mode = document.getElementById('audioSourceMode').value;
-    document.getElementById('audioFileWrap').style.display = mode === 'file' ? 'block' : 'none';
-    document.getElementById('synthDurationWrap').style.display = mode === 'synth' ? 'block' : 'none';
-  }
-
-  function setStatus(msg) {
-    document.getElementById('statusText').textContent = 'Status: ' + msg;
-  }
-
-  function copyCode() {
-    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    const btn = document.getElementById('copyBtn');
-    const done = () => {
-      btn.textContent = '✓ Copied';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = '📋 Copy';
-        btn.classList.remove('copied');
-      }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(html).then(done).catch(() => fallbackCopy(html, done));
-    } else {
-      fallbackCopy(html, done);
-    }
-  }
-
-  function fallbackCopy(text, cb) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    cb();
-  }
-
-  function refreshApp() {
-    stopEverything();
-    document.getElementById('codeBox').value = '';
-    document.getElementById('audioFile').value = '';
-    document.getElementById('downloadBox').innerHTML = '';
-    document.getElementById('screenPreview').classList.remove('active');
-    document.getElementById('screenSetup').classList.add('active');
-    setRatio('9/16');
-    setStatus('Refreshed & ready');
-  }
-
-  function backToSetup() {
-    stopEverything();
-    document.getElementById('screenPreview').classList.remove('active');
-    document.getElementById('screenSetup').classList.add('active');
-  }
-
-  function stopEverything() {
-    isRecording = false;
-    stopCodeSynthAudio();
-    cancelAnimationFrame(animId);
-    audioPlayer.pause();
-    if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop(); } catch (e) {}
-    }
-    document.getElementById('finishBtn').style.display = 'none';
-  }
-
-  function finishRecordingNow() {
-    if (recorder && recorder.state !== 'inactive') {
-      isRecording = false;
-      stopCodeSynthAudio();
-      recorder.stop();
-    } else {
-      finalizeBlob();
-    }
-  }
-
-  function finalizeBlob() {
-    cancelAnimationFrame(animId);
-    stopCodeSynthAudio();
-    audioPlayer.pause();
-    document.getElementById('finishBtn').style.display = 'none';
-
-    const blob = new Blob(chunks, { type: 'video/webm' });
-    const url = URL.createObjectURL(blob);
-    document.getElementById('downloadBox').innerHTML =
-      `<a class="download-btn" href="${url}" download="studio-video.webm">⬇ Download Video</a>`;
-    setStatus('Completed! Download button is ready below.');
-  }
-
-  async function generateVideo() {
-    const engine = document.getElementById('engineSelect').value;
-    const code = document.getElementById('codeBox').value;
-    const audioMode = document.getElementById('audioSourceMode').value;
-    const fileInput = document.getElementById('audioFile');
-
-    if (audioMode === 'file' && (!fileInput.files || !fileInput.files[0])) {
-      alert('Please choose an audio file or switch to Code-Generated Ambient Chime Audio.');
-      return;
-    }
-
-    stopEverything();
-    document.getElementById('downloadBox').innerHTML = '';
-    document.getElementById('screenSetup').classList.remove('active');
-    document.getElementById('screenPreview').classList.add('active');
-    resizeStage();
-
-    if (engine === 'html') {
-      canvas.style.display = 'none';
-      iframe.style.display = 'block';
-      iframe.srcdoc = code;
-      setStatus('HTML preview running');
-      if (audioMode === 'file' && fileInput.files[0]) {
-        audioPlayer.src = URL.createObjectURL(fileInput.files[0]);
-        audioPlayer.currentTime = 0;
-        audioPlayer.play().catch(() => {});
-      }
-      return;
-    }
-
-    iframe.style.display = 'none';
-    canvas.style.display = 'block';
-    jsDraw = null;
-    pyDraw = null;
-
-    try {
-      if (engine === 'js') {
-        jsDraw = new Function('ctx', 'width', 'height', 'time', code);
-      } else if (engine === 'python') {
-        setStatus('Loading Python runtime...');
-        if (!pyodide) {
-          pyodide = await loadPyodide();
-        }
-        pyodide.globals.set('ctx', ctx);
-        const wrapped = code.includes('def draw(')
-          ? code
-          : `def draw(ctx, width, height, time):\n` +
-            code.split('\n').map(line => '    ' + line).join('\n');
-        await pyodide.runPythonAsync(wrapped);
-        pyDraw = pyodide.globals.get('draw');
-      }
-    } catch (err) {
-      setStatus('Code Error: ' + err.message);
-      return;
-    }
-
-    ensureAudioContext();
-    const stream = canvas.captureStream(30);
-    if (streamDest && streamDest.stream) {
-      streamDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-    }
-
-    chunks = [];
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-      ? 'video/webm;codecs=vp8,opus'
-      : '';
-    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunks.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      finalizeBlob();
-    };
-
-    recorder.start(250);
-    isRecording = true;
-    document.getElementById('finishBtn').style.display = 'block';
-
-    const startPerf = performance.now();
-
-    if (audioMode === 'file') {
-      connectFileAudio();
-      audioPlayer.src = URL.createObjectURL(fileInput.files[0]);
-      audioPlayer.currentTime = 0;
-      setStatus('Recording audio & animation...');
-      try {
-        await audioPlayer.play();
-      } catch (e) {
-        setStatus('Tap play or finish manually: ' + e.message);
-      }
-      audioPlayer.onended = () => {
-        if (isRecording) {
-          isRecording = false;
-          if (recorder && recorder.state !== 'inactive') recorder.stop();
-          else finalizeBlob();
-        }
-      };
-    } else {
-      const dur = Math.max(3, Number(document.getElementById('synthDuration').value) || 15);
-      setStatus(`Recording code-generated audio (${dur}s)...`);
-      startCodeSynthAudio(dur);
-    }
-
-    function render() {
-      if (!isRecording && engine !== 'html') return;
-      const t = audioMode === 'file'
-        ? (audioPlayer.currentTime || 0)
-        : ((performance.now() - startPerf) / 1000);
-      const w = canvas.width;
-      const h = canvas.height;
-
-      try {
-        if (engine === 'js' && jsDraw) {
-          jsDraw(ctx, w, h, t);
-        } else if (engine === 'python' && pyDraw) {
-          pyDraw(ctx, w, h, t);
-        }
-      } catch (renderErr) {
-        setStatus('Render Error: ' + renderErr.message);
-      }
-
-      animId = requestAnimationFrame(render);
-    }
-
-    render();
-  }
+engineChanged();
+applyCanvasSize();
 </script>
 </body>
 </html>
