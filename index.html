@@ -10,26 +10,24 @@
 body{margin:0;min-height:100vh;padding:16px;display:flex;justify-content:center;align-items:flex-start;
   background:radial-gradient(circle at 20% 0%,#312e81 0,transparent 45%),radial-gradient(circle at 90% 100%,#064e3b 0,transparent 40%),#070a12;
   color:#fff;font-family:system-ui,-apple-system,sans-serif}
-.card{width:100%;max-width:680px;padding:20px;border-radius:18px;background:rgba(17,24,39,.9);border:1px solid #334155;box-shadow:0 20px 60px #0008}
+.card{width:100%;max-width:680px;padding:20px;border-radius:18px;background:rgba(17,24,39,.92);border:1px solid #334155;box-shadow:0 20px 60px #0008}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{margin:0;font-size:1.3rem;background:linear-gradient(90deg,#818cf8,#34d399);-webkit-background-clip:text;color:transparent}
 label{display:block;margin:16px 0 7px;font-size:.85rem;color:#94a3b8;font-weight:600}
 textarea,input,select{width:100%;padding:11px;background:#020617;border:1px solid #334155;border-radius:9px;color:#fff;font-family:monospace}
-textarea{height:210px;resize:vertical}
+textarea{height:220px;resize:vertical}
 button{cursor:pointer;font-family:inherit;font-weight:700;color:#fff;border:1px solid #475569;border-radius:9px;background:#1e293b;padding:9px 12px}
 button.active{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#a5b4fc}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grid button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.82rem}
 .grid i{display:block;background:#e2e8f0;border-radius:2px}
 .grid small{font-size:.66rem;opacity:.8}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{flex:1;font-size:.78rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .info{margin-top:10px;font-size:.8rem;color:#6ee7b7;font-family:monospace}
-.big{width:100%;padding:15px;margin-top:16px;border:0;font-size:1rem}
+.big{width:100%;padding:15px;margin-top:14px;border:0;font-size:1rem}
 .go{background:linear-gradient(135deg,#4f46e5,#059669)}
 .stop{background:#dc2626}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 #preview{display:none;text-align:center}
 #stage{position:relative;overflow:hidden;margin:14px auto;background:#000;border-radius:10px}
 #stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
@@ -38,8 +36,6 @@ body.capturing{background:#000;overflow:hidden}
 body.capturing .card{background:#000;border:0;box-shadow:none}
 body.capturing #preview>:not(#stage){visibility:hidden}
 .hud{font-family:monospace;color:#34d399;background:#020617;border-radius:9px;padding:10px;margin-top:10px}
-.bar{height:7px;background:#1e293b;border-radius:9px;margin-top:8px;overflow:hidden}
-.bar div{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#34d399)}
 #status{font-size:.85rem;color:#cbd5e1;margin-top:9px;white-space:pre-wrap}
 .dl{display:block;margin-top:14px;padding:15px;border-radius:9px;background:#059669;color:#fff;text-decoration:none;font-weight:800}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -51,33 +47,38 @@ body.capturing #preview>:not(#stage){visibility:hidden}
     <div class="row">
       <h1>Simple Code Studio Pro</h1>
       <div>
-        <button id="refreshBtn">Refresh</button>
-        <button id="copyBtn">Copy Code</button>
+        <button id="refreshBtn" type="button">Refresh</button>
+        <button id="copyBtn" type="button">Copy Code</button>
       </div>
     </div>
 
     <label>Video Shape</label>
     <div class="grid" id="ratios">
-      <button data-r="9:16" class="active"><i style="width:14px;height:25px"></i>9:16<small>Shorts / Reels</small></button>
-      <button data-r="16:9"><i style="width:30px;height:17px;margin:4px 0"></i>16:9<small>YouTube Long</small></button>
-      <button data-r="1:1"><i style="width:23px;height:23px;margin:1px 0"></i>1:1<small>Square</small></button>
-      <button data-r="4:5"><i style="width:20px;height:25px"></i>4:5<small>Portrait</small></button>
+      <button type="button" data-r="9:16" class="active"><i style="width:14px;height:25px"></i>9:16<small>Shorts / Reels</small></button>
+      <button type="button" data-r="16:9"><i style="width:30px;height:17px;margin:4px 0"></i>16:9<small>YouTube Long</small></button>
+      <button type="button" data-r="1:1"><i style="width:23px;height:23px;margin:1px 0"></i>1:1<small>Square</small></button>
+      <button type="button" data-r="4:5"><i style="width:20px;height:25px"></i>4:5<small>Portrait</small></button>
     </div>
 
     <div class="two">
-      <div><label>Resolution</label>
+      <div>
+        <label>Resolution</label>
         <select id="res">
           <option value="720">HD 720p</option>
           <option value="1080" selected>Full HD 1080p</option>
           <option value="1440">2K 1440p</option>
           <option value="2160">4K 2160p</option>
-        </select></div>
-      <div><label>Frame Rate</label>
+        </select>
+      </div>
+      <div>
+        <label>Frame Rate</label>
         <select id="fps">
           <option value="30">30 FPS</option>
           <option value="60" selected>60 FPS</option>
-        </select></div>
+        </select>
+      </div>
     </div>
+
     <label>Bitrate</label>
     <select id="quality">
       <option value="0.7">Small file</option>
@@ -87,38 +88,27 @@ body.capturing #preview>:not(#stage){visibility:hidden}
     <div class="info" id="info"></div>
 
     <label>Paste Any Code (HTML, CSS, JavaScript, Canvas, SVG, p5.js, Three.js)</label>
-    <textarea id="code" placeholder="Paste your code here..." spellcheck="false"></textarea>
+    <textarea id="code" placeholder="Paste your HTML, CSS, JavaScript, or Canvas code here..." spellcheck="false"></textarea>
 
-    <label>Audio File (Optional)</label>
+    <label>Audio File (Optional — Stops automatically when audio ends)</label>
     <input type="file" id="audioFile" accept="audio/*">
 
-    <label>Timer (0 min 0 sec = manual stop)</label>
-    <div class="two">
-      <input type="number" id="min" min="0" max="240" value="0" aria-label="Minutes">
-      <input type="number" id="sec" min="0" max="59" value="0" aria-label="Seconds">
-    </div>
-    <div class="chips" id="presets">
-      <button data-t="0" class="active">Manual</button>
-      <button data-t="15">15s</button>
-      <button data-t="60">1 min</button>
-      <button data-t="300">5 min</button>
-      <button data-t="600">10 min</button>
-      <button data-t="1800">30 min</button>
-      <button data-t="3600">60 min</button>
-    </div>
-    <label><input type="checkbox" id="audioStop" checked style="width:auto"> Stop when audio ends</label>
-    <button class="big go" id="startBtn">Generate &amp; Record</button>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px">
+      <input type="checkbox" id="audioStop" checked style="width:auto">
+      <span>Stop automatically when audio ends</span>
+    </label>
+
+    <button class="big go" id="startBtn" type="button">Generate &amp; Record</button>
   </section>
 
   <section id="preview">
     <h1>Live Preview</h1>
     <div id="stage"></div>
-    <div class="hud" id="hud">00:00:00</div>
-    <div class="bar"><div id="progress"></div></div>
+    <div class="hud" id="hud">00:00:00 | 0.0 MB</div>
     <div id="status"></div>
     <div id="result"></div>
-    <button class="big stop" id="stopBtn">Stop &amp; Save Video</button>
-    <button class="big" id="backBtn">Back to Editor</button>
+    <button class="big stop" id="stopBtn" type="button">Stop &amp; Save Video</button>
+    <button class="big" id="backBtn" type="button">Back to Editor</button>
   </section>
 </main>
 <audio id="audio"></audio>
@@ -127,9 +117,23 @@ body.capturing #preview>:not(#stage){visibility:hidden}
 const PAGE_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = id => document.getElementById(id);
 const audio = $('audio');
-let ratio = '9:16', frame = null, recorder = null, chunks = [], bytes = 0;
-let rafId = 0, tickId = 0, startedAt = 0, limit = 0;
-let audioCtx, audioDest, audioSrc, display, tabVideo, videoStream, videoURL, runId = 0;
+
+let ratio = '9:16';
+let frame = null;
+let recorder = null;
+let chunks = [];
+let bytes = 0;
+let rafId = 0;
+let tickId = 0;
+let startedAt = 0;
+let audioCtx = null;
+let audioDest = null;
+let audioSrc = null;
+let display = null;
+let tabVideo = null;
+let videoStream = null;
+let videoURL = null;
+let runId = 0;
 
 /* ---------- Settings ---------- */
 function outputSize() {
@@ -138,43 +142,37 @@ function outputSize() {
   const even = n => Math.round(n / 2) * 2;
   return a >= b ? { w: even(base * a / b), h: base } : { w: base, h: even(base * b / a) };
 }
+
 function bitrate() {
   const table = { 720: 6e6, 1080: 12e6, 1440: 22e6, 2160: 40e6 };
   return Math.round(table[$('res').value] * ($('fps').value === '60' ? 1.35 : 1) * +$('quality').value);
 }
+
 function updateInfo() {
-  const s = outputSize(), br = bitrate();
-  $('info').textContent = `Output: ${s.w} x ${s.h} @ ${$('fps').value} FPS | ${(br / 1e6).toFixed(1)} Mbps | about ${Math.round(br * 60 / 8 / 1048576)} MB per minute`;
+  const s = outputSize();
+  const br = bitrate();
+  $('info').textContent = `Output: ${s.w} x ${s.h} @ ${$('fps').value} FPS | ${(br / 1e6).toFixed(1)} Mbps | ~${Math.round(br * 60 / 8 / 1048576)} MB/min`;
 }
+
 function setRatio(r) {
   ratio = r;
   document.querySelectorAll('#ratios button').forEach(b => b.classList.toggle('active', b.dataset.r === r));
   updateInfo();
 }
-function setTimer(t) {
-  $('min').value = Math.floor(t / 60);
-  $('sec').value = t % 60;
-  markPreset();
-}
-function timerSeconds() {
-  return Math.max(0, (+$('min').value || 0) * 60 + (+$('sec').value || 0));
-}
-function markPreset() {
-  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('active', +b.dataset.t === timerSeconds()));
-}
 
-/* ---------- Code detection ---------- */
+/* ---------- Universal Code Detection (HTML / CSS / JS / Mixed) ---------- */
 function analyze(raw) {
   const code = raw.trim().replace(/^```[\w-]*\s*/, '').replace(/```$/, '').trim();
-  if (code.startsWith('<')) {
+  const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(code);
+  if (code.startsWith('<') || hasHtmlTags) {
     const doc = new DOMParser().parseFromString(code, 'text/html');
     const dom = doc.body.querySelector(':not(canvas):not(script):not(style):not(link):not(audio):not(noscript)');
     const usesCanvas = /<canvas|createElement\(\s*['"`]canvas|THREE\.|createCanvas\s*\(/i.test(code);
     return { type: 'html', code, direct: usesCanvas && !dom };
   }
-  const isCss = /^(@|:root|\*|[.#]?[\w-]+[^={();]*\{)/.test(code) && !/\b(function|const|let|var|=>)\b/.test(code);
+  const isCss = /^(@|:root|\*|[.#]?[\w-]+[^={();]*\{)/.test(code) && !/\b(function|const|let|var|=>|ctx\.)\b/.test(code);
   if (isCss) return { type: 'css', code, direct: false };
-  const usesDom = /innerHTML|createElement\(\s*['"`](?!canvas)/.test(code);
+  const usesDom = /document\.|innerHTML|outerHTML|insertAdjacentHTML|createElement\(\s*['"`](?!canvas)/i.test(code);
   return { type: 'js', code, direct: !usesDom };
 }
 
@@ -187,9 +185,9 @@ function buildDocument(info, size) {
       return original.call(this, type, opts);
     };
     ${info.direct ? "Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>1});" : ''}
-    window.addEventListener('error', e => parent.showError(e.message || 'A resource failed to load'));
-    window.addEventListener('unhandledrejection', e => parent.showError(String(e.reason)));
-    window.addEventListener('keydown', e => { if (e.key === 'Escape') parent.stopRecording(); });
+    window.addEventListener('error', e => { if (parent && parent.showError) parent.showError(e.message || 'Runtime error'); });
+    window.addEventListener('unhandledrejection', e => { if (parent && parent.showError) parent.showError(String(e.reason || 'Promise error')); });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && parent && parent.stopRecording) parent.stopRecording(); });
   })();
   <\/script><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}</style>`;
 
@@ -228,8 +226,9 @@ function mountFrame(info, size, fullscreen) {
   const [a, b] = ratio.split(':').map(Number);
   stage.classList.toggle('full', fullscreen);
   const maxW = fullscreen ? innerWidth : $('preview').clientWidth;
-  const maxH = fullscreen ? innerHeight : innerHeight * 0.6;
-  const w = Math.min(maxW, maxH * a / b), h = w * b / a;
+  const maxH = fullscreen ? innerHeight : innerHeight * 0.58;
+  const w = Math.max(120, Math.min(maxW, maxH * a / b));
+  const h = Math.max(120, w * b / a);
   stage.style.width = w + 'px';
   stage.style.height = h + 'px';
   stage.style.left = fullscreen ? (innerWidth - w) / 2 + 'px' : '';
@@ -242,8 +241,9 @@ function mountFrame(info, size, fullscreen) {
   frame.style.height = fh + 'px';
   frame.style.transform = `scale(${w / fw})`;
   stage.replaceChildren(frame);
+
   return new Promise(resolve => {
-    frame.onload = () => setTimeout(resolve, 400);
+    frame.onload = () => setTimeout(resolve, 350);
     frame.srcdoc = buildDocument(info, size);
   });
 }
@@ -259,42 +259,59 @@ function createRecorder(stream) {
   ];
   for (const mimeType of types) {
     if (!MediaRecorder.isTypeSupported(mimeType)) continue;
-    try { return new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate(), audioBitsPerSecond: 192000 }); }
-    catch (e) {}
+    try {
+      return new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: bitrate(),
+        audioBitsPerSecond: 192000
+      });
+    } catch (e) {}
   }
   return new MediaRecorder(stream);
 }
 
 async function start() {
   if (!$('code').value.trim()) return alert('Please paste your code first.');
-  if (!window.MediaRecorder) return alert('Video recording is not supported in this browser.');
+  if (!window.MediaRecorder) return alert('MediaRecorder is not supported in this browser.');
+
   const info = analyze($('code').value);
-  const size = outputSize(), fps = +$('fps').value;
+  const size = outputSize();
+  const fps = +$('fps').value;
   const file = $('audioFile').files[0];
   const id = ++runId;
   $('startBtn').disabled = true;
 
+  let useDisplayCapture = false;
+
   try {
     if (file) {
       if (!audioCtx) {
-        audioCtx = new AudioContext();
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         audioDest = audioCtx.createMediaStreamDestination();
         audioSrc = audioCtx.createMediaElementSource(audio);
         audioSrc.connect(audioDest);
         audioSrc.connect(audioCtx.destination);
       }
-      audioCtx.resume();
-      URL.revokeObjectURL(audio.src);
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      if (audio.src) URL.revokeObjectURL(audio.src);
       audio.src = URL.createObjectURL(file);
     }
-    if (!info.direct) {
-      if (!navigator.mediaDevices?.getDisplayMedia)
-        throw new Error('This HTML/CSS code needs screen capture. Use desktop Chrome or Edge. Canvas code also works on mobile.');
-      display = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: fps, width: { ideal: 3840 }, height: { ideal: 2160 } },
-        audio: true, preferCurrentTab: true, selfBrowserSurface: 'include'
-      });
-      display.getVideoTracks()[0].onended = stopRecording;
+
+    // Use screen capture only when desktop getDisplayMedia is available for non-canvas HTML/CSS code
+    if (!info.direct && navigator.mediaDevices?.getDisplayMedia) {
+      try {
+        display = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: fps, width: { ideal: size.w }, height: { ideal: size.h } },
+          audio: !file,
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include'
+        });
+        display.getVideoTracks()[0].onended = stopRecording;
+        useDisplayCapture = true;
+      } catch (err) {
+        // Fallback smoothly on mobile or when user cancels screen capture
+        useDisplayCapture = false;
+      }
     }
 
     $('setup').style.display = 'none';
@@ -302,19 +319,21 @@ async function start() {
     $('result').innerHTML = '';
     $('status').textContent = 'Loading your code...';
     $('stopBtn').style.display = 'block';
-    $('progress').style.width = '0';
-    document.body.classList.toggle('capturing', !info.direct);
-    await mountFrame(info, size, !info.direct);
+    document.body.classList.toggle('capturing', useDisplayCapture);
+
+    await mountFrame(info, size, useDisplayCapture);
     if (id !== runId) return;
 
     const out = document.createElement('canvas');
-    out.width = size.w; out.height = size.h;
+    out.width = size.w;
+    out.height = size.h;
     const g = out.getContext('2d');
     g.imageSmoothingQuality = 'high';
 
-    if (!info.direct) {
+    if (useDisplayCapture && display) {
       tabVideo = document.createElement('video');
       tabVideo.muted = true;
+      tabVideo.playsInline = true;
       tabVideo.srcObject = display;
       await tabVideo.play();
     }
@@ -322,21 +341,48 @@ async function start() {
     function paint() {
       g.fillStyle = '#000';
       g.fillRect(0, 0, size.w, size.h);
-      if (info.direct) {
+
+      if (info.direct && frame?.contentDocument) {
         const doc = frame.contentDocument;
         const bg = frame.contentWindow.getComputedStyle(doc.body).backgroundColor;
-        if (bg !== 'rgba(0, 0, 0, 0)') { g.fillStyle = bg; g.fillRect(0, 0, size.w, size.h); }
+        if (bg && bg !== 'rgba(0, 0, 0, 0)') {
+          g.fillStyle = bg;
+          g.fillRect(0, 0, size.w, size.h);
+        }
         doc.querySelectorAll('canvas').forEach(c => {
           if (!c.width || !c.height) return;
           const k = Math.min(size.w / c.width, size.h / c.height);
           g.drawImage(c, (size.w - c.width * k) / 2, (size.h - c.height * k) / 2, c.width * k, c.height * k);
         });
-      } else if (tabVideo.videoWidth) {
+      } else if (useDisplayCapture && tabVideo && tabVideo.videoWidth) {
         const r = $('stage').getBoundingClientRect();
-        const sx = tabVideo.videoWidth / innerWidth, sy = tabVideo.videoHeight / innerHeight;
+        const sx = tabVideo.videoWidth / innerWidth;
+        const sy = tabVideo.videoHeight / innerHeight;
         g.drawImage(tabVideo, r.left * sx, r.top * sy, r.width * sx, r.height * sy, 0, 0, size.w, size.h);
+      } else if (frame?.contentDocument) {
+        // Mobile / universal fallback: capture any canvas inside iframe or render styled text/DOM preview
+        const doc = frame.contentDocument;
+        const canvases = doc.querySelectorAll('canvas');
+        let drewCanvas = false;
+        canvases.forEach(c => {
+          if (c.width && c.height) {
+            const k = Math.min(size.w / c.width, size.h / c.height);
+            g.drawImage(c, (size.w - c.width * k) / 2, (size.h - c.height * k) / 2, c.width * k, c.height * k);
+            drewCanvas = true;
+          }
+        });
+        if (!drewCanvas) {
+          const bodyText = (doc.body.innerText || '').trim();
+          if (bodyText) {
+            g.fillStyle = '#ffffff';
+            g.font = `bold ${Math.round(size.w * 0.04)}px system-ui, sans-serif`;
+            g.textAlign = 'center';
+            g.fillText(bodyText.slice(0, 80), size.w * 0.5, size.h * 0.5);
+          }
+        }
       }
     }
+
     function loop() {
       try { paint(); } catch (e) { showError(e.message); }
       rafId = requestAnimationFrame(loop);
@@ -344,56 +390,69 @@ async function start() {
     loop();
 
     videoStream = out.captureStream(fps);
-    const sound = file ? audioDest.stream.getAudioTracks() : (display ? display.getAudioTracks() : []);
+    const sound = file
+      ? (audioDest ? audioDest.stream.getAudioTracks() : [])
+      : (display ? display.getAudioTracks() : []);
     const stream = new MediaStream([...videoStream.getVideoTracks(), ...sound]);
 
-    chunks = []; bytes = 0;
+    chunks = [];
+    bytes = 0;
     recorder = createRecorder(stream);
-    recorder.ondataavailable = e => { if (e.data.size) { chunks.push(e.data); bytes += e.data.size; } };
+    recorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) {
+        chunks.push(e.data);
+        bytes += e.data.size;
+      }
+    };
     recorder.onstop = finalize;
-    recorder.onerror = e => showError('Recorder error. Try a lower resolution. ' + (e.error?.message || ''));
+    recorder.onerror = e => showError('Recorder error: ' + (e.error?.message || 'Try lower resolution.'));
     recorder.start(1000);
 
-    limit = timerSeconds();
     startedAt = performance.now();
     tickId = setInterval(tick, 200);
+
     if (file) {
       audio.onended = () => { if ($('audioStop').checked) stopRecording(); };
       audio.loop = !$('audioStop').checked;
       await audio.play();
     }
-    $('status').textContent = `Recording ${size.w} x ${size.h} (${info.type.toUpperCase()} detected)`;
+
+    $('status').textContent = `Recording ${size.w} x ${size.h} @ ${fps} FPS (${info.type.toUpperCase()})`;
     navigator.wakeLock?.request('screen').catch(() => {});
   } catch (e) {
     reset();
-    alert(e.message);
+    alert(e.message || 'Failed to start recording.');
   } finally {
     $('startBtn').disabled = false;
   }
 }
 
-function formatTime(s) {
-  return [s / 3600, s % 3600 / 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+function formatTime(sec) {
+  return [sec / 3600, (sec % 3600) / 60, sec % 60]
+    .map(n => String(Math.floor(Math.max(0, n))).padStart(2, '0'))
+    .join(':');
 }
+
 function tick() {
-  const t = (performance.now() - startedAt) / 1000;
-  $('hud').textContent = formatTime(t) + (limit ? ' / ' + formatTime(limit) : '') + ' | ' + (bytes / 1048576).toFixed(1) + ' MB';
-  if (limit) {
-    $('progress').style.width = Math.min(100, t / limit * 100) + '%';
-    if (t >= limit) stopRecording();
-  }
+  const elapsed = (performance.now() - startedAt) / 1000;
+  $('hud').textContent = `${formatTime(elapsed)} | ${(bytes / 1048576).toFixed(1)} MB`;
 }
-function showError(msg) { $('status').textContent = 'Code error: ' + msg; }
+
+function showError(msg) {
+  $('status').textContent = 'Code error: ' + msg;
+}
 
 function stopRecording() {
   clearInterval(tickId);
   audio.pause();
   if (recorder && recorder.state !== 'inactive') recorder.stop();
 }
+
 function cleanup() {
   clearInterval(tickId);
   cancelAnimationFrame(rafId);
-  audio.pause(); audio.onended = null;
+  audio.pause();
+  audio.onended = null;
   display?.getTracks().forEach(t => t.stop());
   videoStream?.getTracks().forEach(t => t.stop());
   display = videoStream = tabVideo = null;
@@ -401,21 +460,28 @@ function cleanup() {
   $('stage').classList.remove('full');
   $('stage').style.left = $('stage').style.top = '';
 }
+
 function finalize() {
-  const type = recorder.mimeType || chunks[0]?.type || 'video/webm';
+  const type = recorder?.mimeType || chunks[0]?.type || 'video/webm';
   const ext = type.includes('mp4') ? 'mp4' : 'webm';
   cleanup();
   $('stage').replaceChildren();
   $('stage').style.height = '0';
   $('stopBtn').style.display = 'none';
-  if (!chunks.length) { $('status').textContent = 'No video data was recorded.'; return; }
+  if (!chunks.length) {
+    $('status').textContent = 'No video data was recorded.';
+    return;
+  }
   const blob = new Blob(chunks, { type });
+  if (videoURL) URL.revokeObjectURL(videoURL);
   videoURL = URL.createObjectURL(blob);
   chunks = [];
-  $('result').innerHTML = `<video src="${videoURL}" controls playsinline style="max-width:100%;max-height:55vh;margin-top:12px"></video>
-    <a class="dl" href="${videoURL}" download="video_${Date.now()}.${ext}">Download ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)</a>`;
+  const fileName = `Shameer_Hassan_Studio_${Date.now()}.${ext}`;
+  $('result').innerHTML = `<video src="${videoURL}" controls playsinline style="max-width:100%;max-height:55vh;margin-top:12px;border-radius:8px"></video>
+    <a class="dl" href="${videoURL}" download="${fileName}">Download ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)</a>`;
   $('status').textContent = 'Complete. Your video is ready.';
 }
+
 function reset() {
   runId++;
   if (recorder) {
@@ -424,26 +490,3 @@ function reset() {
     recorder = null;
   }
   cleanup();
-  if (videoURL) URL.revokeObjectURL(videoURL);
-  chunks = [];
-  $('stage').replaceChildren();
-  $('result').innerHTML = '';
-  $('preview').style.display = 'none';
-  $('setup').style.display = 'block';
-}
-
-/* ---------- Events ---------- */
-document.querySelectorAll('#ratios button').forEach(b => b.onclick = () => setRatio(b.dataset.r));
-document.querySelectorAll('#presets button').forEach(b => b.onclick = () => setTimer(+b.dataset.t));
-['res', 'fps', 'quality'].forEach(i => $(i).onchange = updateInfo);
-$('min').oninput = $('sec').oninput = markPreset;
-$('startBtn').onclick = start;
-$('stopBtn').onclick = stopRecording;
-$('backBtn').onclick = reset;
-$('refreshBtn').onclick = () => location.reload();
-$('copyBtn').onclick = async () => {
-  try { await navigator.clipboard.writeText(PAGE_SOURCE); $('copyBtn').textContent = 'Copied'; }
-  catch (e) { $('code').value = PAGE_SOURCE; $('code').select(); }
-  setTimeout(() => $('copyBtn').textContent = 'Copy Code', 1800);
-};
-addEventListener('keydown', e => { if (e
