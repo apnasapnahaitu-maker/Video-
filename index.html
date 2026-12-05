@@ -1,123 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple Code Studio (MP4 Priority)</title>
-  <style>
-    body {
-      margin: 0;
-      background: #090d16;
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
-    .container {
-      width: 100%;
-      max-width: 600px;
-      background: #111827;
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid #374151;
-      box-sizing: border-box;
-    }
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    h2 { margin: 0; color: #6366f1; font-size: 1.15rem; }
-    .top-actions { display: flex; gap: 8px; }
-    .btn-mini {
-      width: auto;
-      margin: 0;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid #4b5563;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-mini.copy { background: #10b981; border: none; }
-    label { display: block; margin: 14px 0 6px; font-size: 0.88rem; color: #9ca3af; }
-    textarea, input[type="file"], select, input[type="number"] {
-      width: 100%;
-      padding: 10px;
-      background: #030712;
-      border: 1px solid #374151;
-      border-radius: 6px;
-      color: #fff;
-      font-family: monospace;
-      box-sizing: border-box;
-    }
-    textarea { height: 180px; resize: vertical; }
-    button.main-btn {
-      width: 100%;
-      padding: 14px;
-      background: #4f46e5;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 18px;
-    }
-    button.stop-btn {
-      width: 100%;
-      padding: 13px;
-      background: #dc2626;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.98rem;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    button.secondary {
-      width: 100%;
-      padding: 12px;
-      background: #374151;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    #previewArea { display: none; text-align: center; }
-    canvas {
-      width: 100%;
-      max-width: 535px;
-      aspect-ratio: 9 / 16;
-      background: #000;
-      display: block;
-      margin: 14px auto;
-      border-radius: 6px;
-    }
-    .status { color: #cbd5e1; font-size: 0.88rem; margin-top: 8px; }
-    .dl-btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      background: #10b981;
-      color: white;
-      text-align: center;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
-      margin-top: 14px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple Code Studio — Long Video</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #090d16; color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 16px;
+  }
+  .container {
+    width: 100%; max-width: 600px; background: #111827; padding: 18px;
+    border-radius: 12px; border: 1px solid #374151;
+  }
+  .header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; flex-wrap: wrap;
+  }
+  h2 { margin: 0; color: #6366f1; font-size: 1.15rem; }
+  .top-actions { display: flex; gap: 8px; }
+  .btn-mini {
+    padding: 8px 12px; font-size: 0.82rem; background: #1f2937; color: #fff;
+    border: 1px solid #4b5563; border-radius: 6px; font-weight: 700; cursor: pointer;
+  }
+  .btn-mini.copy { background: #10b981; border: none; }
+  label { display: block; margin: 14px 0 6px; font-size: 0.88rem; color: #9ca3af; }
+  textarea, input[type="file"], input[type="number"], select {
+    width: 100%; padding: 10px; background: #030712; border: 1px solid #374151;
+    border-radius: 6px; color: #fff; font-family: monospace;
+  }
+  textarea { height: 180px; resize: vertical; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .presets button {
+    flex: 1 1 auto; padding: 7px 10px; font-size: 0.78rem; font-weight: 700;
+    background: #1f2937; color: #cbd5e1; border: 1px solid #374151;
+    border-radius: 6px; cursor: pointer;
+  }
+  .presets button:hover { background: #374151; color: #fff; }
+  button.main-btn {
+    width: 100%; padding: 14px; background: #4f46e5; color: #fff; border: none;
+    border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 18px;
+  }
+  button.main-btn:disabled { opacity: .5; cursor: wait; }
+  button.stop-btn {
+    width: 100%; padding: 13px; background: #dc2626; color: #fff; border: none;
+    border-radius: 6px; font-size: 0.98rem; font-weight: bold; cursor: pointer; margin-top: 12px;
+  }
+  button.secondary {
+    width: 100%; padding: 12px; background: #374151; color: #fff; border: none;
+    border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px;
+  }
+  #previewArea { display: none; text-align: center; }
+  canvas, #sandbox {
+    width: 100%; max-width: 535px; aspect-ratio: 9 / 16; background: #000;
+    display: block; margin: 14px auto; border-radius: 6px; border: 0;
+  }
+  #sandbox { display: none; }
+  .status { color: #cbd5e1; font-size: 0.88rem; margin-top: 8px; }
+  .hud {
+    font-family: monospace; font-size: 0.9rem; color: #10b981;
+    background: #030712; border: 1px solid #374151; border-radius: 6px;
+    padding: 8px; margin-top: 10px;
+  }
+  .warn { color: #fbbf24; font-size: 0.78rem; margin-top: 10px; line-height: 1.4; }
+  .dl-btn {
+    display: block; width: 100%; padding: 14px; background: #10b981; color: #fff;
+    text-align: center; text-decoration: none; border-radius: 6px;
+    font-weight: bold; margin-top: 14px;
+  }
+</style>
 </head>
 <body>
 
@@ -133,7 +88,7 @@
   <label>Engine Mode</label>
   <select id="engineSelect">
     <option value="js">JavaScript Canvas</option>
-    <option value="html">HTML / CSS / JS</option>
+    <option value="html">HTML / CSS / JS (records the tab)</option>
   </select>
 
   <label>Paste Code</label>
@@ -142,56 +97,112 @@
   <label>Audio File (Optional)</label>
   <input type="file" id="audioInput" accept="audio/*">
 
-  <label>Max Duration if No Audio (Seconds, 0 = Manual Stop)</label>
-  <input type="number" id="maxSecInput" value="90" min="0" max="600">
+  <label>Quality (bitrate)</label>
+  <select id="qualitySelect">
+    <option value="2500000">Low — 2.5 Mbps (smallest, longest)</option>
+    <option value="5000000" selected>Medium — 5 Mbps (recommended)</option>
+    <option value="8000000">High — 8 Mbps</option>
+    <option value="12000000">Max — 12 Mbps</option>
+  </select>
 
-  <button type="button" class="main-btn" id="genBtn" onclick="startProcess()">Generate & Record</button>
+  <label>Max Duration (Seconds, 0 = Manual Stop)</label>
+  <input type="number" id="maxSecInput" value="0" min="0" max="14400">
+  <div class="presets">
+    <button type="button" onclick="setDuration(0)">Manual</button>
+    <button type="button" onclick="setDuration(60)">1 min</button>
+    <button type="button" onclick="setDuration(300)">5 min</button>
+    <button type="button" onclick="setDuration(600)">10 min</button>
+    <button type="button" onclick="setDuration(1800)">30 min</button>
+    <button type="button" onclick="setDuration(3600)">60 min</button>
+  </div>
+
+  <div class="warn">
+    Long recordings keep the whole video in RAM until you stop. 5 Mbps ≈ 37 MB per minute.
+    Keep this tab in the foreground while recording — a hidden tab freezes the canvas.
+  </div>
+
+  <button type="button" class="main-btn" id="genBtn" onclick="startProcess()">Generate &amp; Record</button>
 </div>
 
 <div class="container" id="previewArea">
   <h2>Live Preview</h2>
+  <div class="hud" id="hud">⏺ 00:00 · 0.0 MB</div>
   <div class="status" id="statusMsg">Initializing...</div>
   <canvas id="VisualCanvas" width="720" height="1280"></canvas>
+  <iframe id="sandbox" allow="autoplay; fullscreen"></iframe>
   <div id="actionArea"></div>
-  <button type="button" class="stop-btn" id="stopBtn" onclick="stopRecordingNow()">⏹ Stop & Save Video</button>
+  <button type="button" class="stop-btn" id="stopBtn" onclick="stopRecordingNow()">⏹ Stop &amp; Save Video</button>
   <button type="button" class="secondary" onclick="resetStudio()">← Back to Editor</button>
 </div>
 
 <audio id="audioElement" style="display:none;"></audio>
-<iframe id="sandbox" style="display:none;"></iframe>
 
 <script>
+  const $ = id => document.getElementById(id);
+
+  const canvas = $('VisualCanvas');
+  const ctx = canvas.getContext('2d');
+  const audioEl = $('audioElement');
+  const iframe = $('sandbox');
+
   let recorder = null;
   let chunks = [];
+  let recordedBytes = 0;
   let animId = null;
   let autoStopTimer = null;
+  let hudTimer = null;
   let audioCtx = null;
   let destStream = null;
   let audioSourceNode = null;
   let isFinalized = false;
   let activeMimeType = 'video/webm';
+  let recStartTime = 0;
+  let wakeLock = null;
+  let displayStream = null;
 
-  const canvas = document.getElementById('VisualCanvas');
-  const ctx = canvas.getContext('2d');
-  const audioEl = document.getElementById('audioElement');
-  const iframe = document.getElementById('sandbox');
+  function setStatus(msg) { $('statusMsg').innerText = 'Status: ' + msg; }
 
-  function setStatus(msg) {
-    document.getElementById('statusMsg').innerText = "Status: " + msg;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtTime(sec) {
+    sec = Math.floor(sec);
+    return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec % 3600 / 60)) + ':' + pad(sec % 60);
+  }
+  function fmtBytes(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+
+  function updateHud() {
+    const elapsed = recStartTime ? (performance.now() - recStartTime) / 1000 : 0;
+    $('hud').innerText = '⏺ ' + fmtTime(elapsed) + ' · ' + fmtBytes(recordedBytes);
+  }
+
+  function startHud() {
+    recStartTime = performance.now();
+    updateHud();
+    hudTimer = setInterval(updateHud, 500);
   }
 
   function clearTimers() {
     if (animId) cancelAnimationFrame(animId);
     if (autoStopTimer) clearTimeout(autoStopTimer);
-    animId = null;
-    autoStopTimer = null;
+    if (hudTimer) clearInterval(hudTimer);
+    animId = null; autoStopTimer = null; hudTimer = null;
   }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (e) { /* ignore */ }
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  }
+
+  function setDuration(sec) { $('maxSecInput').value = String(sec); }
 
   function refreshAll() {
     resetStudio();
-    document.getElementById('codeInput').value = '';
-    document.getElementById('audioInput').value = '';
-    document.getElementById('maxSecInput').value = '90';
+    $('codeInput').value = '';
+    $('audioInput').value = '';
+    $('maxSecInput').value = '0';
   }
 
   function resetStudio() {
@@ -201,20 +212,24 @@
     if (recorder && recorder.state !== 'inactive') {
       try { recorder.stop(); } catch (e) {}
     }
+    if (displayStream) { displayStream.getTracks().forEach(t => t.stop()); displayStream = null; }
     recorder = null;
-    document.getElementById('setupScreen').style.display = 'block';
-    document.getElementById('previewArea').style.display = 'none';
-    document.getElementById('actionArea').innerHTML = '';
-    document.getElementById('stopBtn').style.display = 'block';
+    releaseWakeLock();
+    $('setupScreen').style.display = 'block';
+    $('previewArea').style.display = 'none';
+    $('actionArea').innerHTML = '';
+    $('stopBtn').style.display = 'block';
+    canvas.style.display = 'block';
+    iframe.style.display = 'none';
     iframe.srcdoc = '';
   }
 
   function copyStudioCode() {
     const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    const btn = document.getElementById('copyBtn');
+    const btn = $('copyBtn');
     const done = () => {
-      btn.innerText = "✓ Copied";
-      setTimeout(() => { btn.innerText = "Copy Code"; }, 1800);
+      btn.innerText = '✓ Copied';
+      setTimeout(() => { btn.innerText = 'Copy Code'; }, 1800);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(fullHtml).then(done).catch(() => fallbackCopy(fullHtml, done));
@@ -234,12 +249,10 @@
   }
 
   async function setupAudio() {
-    const file = document.getElementById('audioInput').files[0];
+    const file = $('audioInput').files[0];
     if (!file) return false;
 
-    if (audioEl.src && audioEl.src.startsWith('blob:')) {
-      URL.revokeObjectURL(audioEl.src);
-    }
+    if (audioEl.src && audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
     audioEl.src = URL.createObjectURL(file);
     audioEl.currentTime = 0;
 
@@ -251,9 +264,7 @@
       audioSourceNode.connect(destStream);
       audioSourceNode.connect(audioCtx.destination);
     }
-    if (audioCtx.state === 'suspended') {
-      await audioCtx.resume().catch(() => {});
-    }
+    if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
     return true;
   }
 
@@ -261,13 +272,12 @@
     const candidates = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
       'video/mp4',
+      'video/webm;codecs=vp9,opus',
       'video/webm;codecs=vp8,opus',
       'video/webm'
     ];
     if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-      for (const m of candidates) {
-        if (MediaRecorder.isTypeSupported(m)) return m;
-      }
+      for (const m of candidates) if (MediaRecorder.isTypeSupported(m)) return m;
     }
     return '';
   }
@@ -276,74 +286,108 @@
     clearTimers();
     audioEl.pause();
     if (recorder && recorder.state !== 'inactive') {
-      try {
-        if (typeof recorder.requestData === 'function') recorder.requestData();
-        recorder.stop();
-      } catch (e) {
-        finalize();
-      }
+      try { recorder.stop(); } catch (e) { finalize(); }
     } else {
       finalize();
     }
   }
 
+  async function getTabStream() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      throw new Error('Tab capture not supported in this browser.');
+    }
+    const s = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30 },
+      audio: true,
+      preferCurrentTab: true,
+      selfBrowserSurface: 'include'
+    });
+    displayStream = s;
+    s.getVideoTracks()[0].addEventListener('ended', () => stopRecordingNow());
+    return s;
+  }
+
   async function startProcess() {
-    const genBtn = document.getElementById('genBtn');
+    const genBtn = $('genBtn');
     genBtn.disabled = true;
 
     try {
       clearTimers();
       isFinalized = false;
-      const engine = document.getElementById('engineSelect').value;
-      const code = document.getElementById('codeInput').value;
-      const maxSec = Math.max(0, Number(document.getElementById('maxSecInput').value) || 0);
+      chunks = [];
+      recordedBytes = 0;
+
+      const engine = $('engineSelect').value;
+      const code = $('codeInput').value;
+      const maxSec = Math.max(0, Number($('maxSecInput').value) || 0);
+      const bitrate = Number($('qualitySelect').value) || 5000000;
       const hasAudio = await setupAudio();
 
-      document.getElementById('setupScreen').style.display = 'none';
-      document.getElementById('previewArea').style.display = 'block';
-      document.getElementById('actionArea').innerHTML = '';
-      document.getElementById('stopBtn').style.display = 'block';
+      $('setupScreen').style.display = 'none';
+      $('previewArea').style.display = 'block';
+      $('actionArea').innerHTML = '';
+      $('stopBtn').style.display = 'block';
 
-      setStatus("Preparing stream...");
+      setStatus('Preparing stream...');
 
-      const stream = canvas.captureStream(30);
-      if (hasAudio && destStream && destStream.stream) {
-        destStream.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+      let stream;
+      if (engine === 'html') {
+        // HTML/CSS/JS needs the real DOM → record the tab, not the canvas
+        canvas.style.display = 'none';
+        iframe.style.display = 'block';
+        iframe.srcdoc = code;
+        setStatus('Choose "This Tab" in the share dialog...');
+        stream = await getTabStream();
+      } else {
+        canvas.style.display = 'block';
+        iframe.style.display = 'none';
+        stream = canvas.captureStream(30);
+        if (hasAudio && destStream && destStream.stream) {
+          destStream.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        }
       }
 
       const chosenMime = pickMimeType();
       activeMimeType = chosenMime || 'video/webm';
-      recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
 
-      chunks = [];
+      const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 };
+      if (chosenMime) options.mimeType = chosenMime;
+      recorder = new MediaRecorder(stream, options);
+
       recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
+        if (e.data && e.data.size > 0) {
+          chunks.push(e.data);
+          recordedBytes += e.data.size;
+          updateHud();
+        }
       };
       recorder.onstop = finalize;
+      recorder.onerror = e => setStatus('Recorder error: ' + (e.error ? e.error.name : 'unknown'));
 
-      recorder.start(500);
+      recorder.start(1000);   // 1s slices → smoother memory handling on long runs
+      startHud();
+      requestWakeLock();
 
-      if (engine === 'html') {
-        iframe.srcdoc = code;
-        setStatus("Rendering HTML...");
-        if (maxSec > 0) {
-          autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
-        }
-      } else {
-        if (hasAudio) {
-          setStatus("Recording Canvas with Audio...");
-          await audioEl.play().catch(err => setStatus("Audio play issue: " + err.message));
-          audioEl.onended = () => stopRecordingNow();
-        } else {
-          setStatus(maxSec > 0 ? `Recording Canvas (${maxSec}s)...` : "Recording Canvas (Tap Stop when done)...");
-          if (maxSec > 0) {
-            autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
-          }
-        }
+      if (hasAudio) {
+        await audioEl.play().catch(err => setStatus('Audio play issue: ' + err.message));
+        audioEl.onended = () => stopRecordingNow();
+      }
+
+      if (engine === 'js') {
+        setStatus(hasAudio
+          ? 'Recording Canvas with Audio...'
+          : (maxSec > 0 ? `Recording Canvas (${maxSec}s)...` : 'Recording Canvas (tap Stop when done)...'));
         runCanvasLoop(code, hasAudio);
+      } else {
+        setStatus(maxSec > 0 ? `Recording tab (${maxSec}s)...` : 'Recording tab (tap Stop when done)...');
+      }
+
+      if (maxSec > 0 && !hasAudio) {
+        autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
       }
     } catch (err) {
-      setStatus("Start error: " + err.message);
+      setStatus('Start error: ' + err.message);
+      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
     } finally {
       genBtn.disabled = false;
     }
@@ -356,7 +400,8 @@
     try {
       userFn = new Function('ctx', 'width', 'height', 'time', userCode);
     } catch (err) {
-      setStatus("Syntax Error: " + err.message);
+      setStatus('Syntax Error: ' + err.message);
+      stopRecordingNow();
       return;
     }
 
@@ -373,7 +418,7 @@
       } catch (err) {
         ctx.fillStyle = '#ff0000';
         ctx.font = '28px sans-serif';
-        ctx.fillText("Execution Error: " + err.message, 40, 100);
+        ctx.fillText('Execution Error: ' + err.message, 40, 100);
       }
 
       animId = requestAnimationFrame(render);
@@ -386,10 +431,13 @@
     if (isFinalized) return;
     isFinalized = true;
     clearTimers();
-    document.getElementById('stopBtn').style.display = 'none';
+    releaseWakeLock();
+    $('stopBtn').style.display = 'none';
+
+    if (displayStream) { displayStream.getTracks().forEach(t => t.stop()); displayStream = null; }
 
     if (!chunks.length) {
-      setStatus("No video frames recorded.");
+      setStatus('No video data recorded.');
       return;
     }
 
@@ -399,10 +447,17 @@
     const blob = new Blob(chunks, { type: mimeOut });
     const url = URL.createObjectURL(blob);
 
-    document.getElementById('actionArea').innerHTML =
-      `<a href="${url}" download="generated_video.${ext}" class="dl-btn">⬇ Download Video (.${ext.toUpperCase()})</a>`;
-    setStatus(`Processing complete (${ext.toUpperCase()})! Ready to download.`);
+    $('actionArea').innerHTML =
+      `<a href="${url}" download="generated_video.${ext}" class="dl-btn">⬇ Download Video (.${ext.toUpperCase()}, ${fmtBytes(blob.size)})</a>`;
+    setStatus(`Complete (${ext.toUpperCase()}, ${fmtBytes(blob.size)}) — ready to download.`);
+    chunks = [];
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && recorder && recorder.state === 'recording') {
+      setStatus('Tab is hidden — canvas may freeze. Keep this tab visible!');
+    }
+  });
 </script>
 
 </body>
