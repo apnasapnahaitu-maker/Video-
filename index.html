@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simple Code Studio — Long Video</title>
+<title>Simple Code Studio — Shorts &amp; Long Video</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -15,7 +15,7 @@
   }
   .container {
     width: 100%; max-width: 600px; background: #111827; padding: 18px;
-    border-radius: 12px; border: 1px solid #374151;
+    border-radius: 12px; border: 1px solid #374151; margin-bottom: 14px;
   }
   .header-row {
     display: flex; justify-content: space-between; align-items: center;
@@ -34,6 +34,32 @@
     border-radius: 6px; color: #fff; font-family: monospace;
   }
   textarea { height: 180px; resize: vertical; }
+  .hint { font-size: 0.75rem; color: #6b7280; margin-top: 5px; line-height: 1.4; }
+
+  /* -------- Aspect ratio selector -------- */
+  .ratio-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;
+  }
+  .ratio-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 4px; background: #1f2937; border: 2px solid #374151;
+    border-radius: 8px; color: #cbd5e1; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    font-family: inherit;
+  }
+  .ratio-btn:hover { background: #374151; color: #fff; }
+  .ratio-btn.active { background: #4f46e5; border-color: #6366f1; color: #fff; }
+  .icon-wrap { height: 30px; display: flex; align-items: center; justify-content: center; }
+  .ratio-shape { display: block; background: #cbd5e1; border-radius: 2px; }
+  .ratio-btn.active .ratio-shape { background: #fff; }
+  .r-9-16 { width: 13px; height: 24px; }
+  .r-16-9 { width: 28px; height: 16px; }
+  .r-1-1  { width: 22px; height: 22px; }
+  .r-4-5  { width: 18px; height: 22px; }
+  .ratio-label { font-size: 0.85rem; font-weight: 700; }
+  .ratio-sub { font-size: 0.66rem; opacity: .85; text-align: center; line-height: 1.1; }
+  @media (max-width: 480px) { .ratio-grid { grid-template-columns: repeat(2, 1fr); } }
+
   .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .presets button {
     flex: 1 1 auto; padding: 7px 10px; font-size: 0.78rem; font-weight: 700;
@@ -41,6 +67,7 @@
     border-radius: 6px; cursor: pointer;
   }
   .presets button:hover { background: #374151; color: #fff; }
+
   button.main-btn {
     width: 100%; padding: 14px; background: #4f46e5; color: #fff; border: none;
     border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 18px;
@@ -54,12 +81,15 @@
     width: 100%; padding: 12px; background: #374151; color: #fff; border: none;
     border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px;
   }
+
   #previewArea { display: none; text-align: center; }
   canvas, #sandbox {
-    width: 100%; max-width: 535px; aspect-ratio: 9 / 16; background: #000;
-    display: block; margin: 14px auto; border-radius: 6px; border: 0;
+    display: block; margin: 14px auto;
+    max-width: 100%; max-height: 65vh;
+    background: #000; border-radius: 6px; border: 0;
   }
   #sandbox { display: none; }
+
   .status { color: #cbd5e1; font-size: 0.88rem; margin-top: 8px; }
   .hud {
     font-family: monospace; font-size: 0.9rem; color: #10b981;
@@ -76,6 +106,7 @@
 </head>
 <body>
 
+<!-- ===================== SETUP SCREEN ===================== -->
 <div class="container" id="setupScreen">
   <div class="header-row">
     <h2>Simple Code Studio</h2>
@@ -90,6 +121,32 @@
     <option value="js">JavaScript Canvas</option>
     <option value="html">HTML / CSS / JS (records the tab)</option>
   </select>
+  <div class="hint" id="engineHint">Canvas mode records the canvas directly at the selected size.</div>
+
+  <!-- ===== NEW: YouTube shape / aspect ratio ===== -->
+  <label>Video Shape — YouTube Short or Long?</label>
+  <div class="ratio-grid" id="ratioGrid">
+    <button type="button" class="ratio-btn active" data-ratio="9:16">
+      <span class="icon-wrap"><span class="ratio-shape r-9-16"></span></span>
+      <span class="ratio-label">9:16</span>
+      <span class="ratio-sub">Shorts / Reels</span>
+    </button>
+    <button type="button" class="ratio-btn" data-ratio="16:9">
+      <span class="icon-wrap"><span class="ratio-shape r-16-9"></span></span>
+      <span class="ratio-label">16:9</span>
+      <span class="ratio-sub">YouTube Long</span>
+    </button>
+    <button type="button" class="ratio-btn" data-ratio="1:1">
+      <span class="icon-wrap"><span class="ratio-shape r-1-1"></span></span>
+      <span class="ratio-label">1:1</span>
+      <span class="ratio-sub">Square</span>
+    </button>
+    <button type="button" class="ratio-btn" data-ratio="4:5">
+      <span class="icon-wrap"><span class="ratio-shape r-4-5"></span></span>
+      <span class="ratio-label">4:5</span>
+      <span class="ratio-sub">Portrait</span>
+    </button>
+  </div>
 
   <label>Paste Code</label>
   <textarea id="codeInput" placeholder="Paste your code here..."></textarea>
@@ -124,6 +181,7 @@
   <button type="button" class="main-btn" id="genBtn" onclick="startProcess()">Generate &amp; Record</button>
 </div>
 
+<!-- ===================== PREVIEW SCREEN ===================== -->
 <div class="container" id="previewArea">
   <h2>Live Preview</h2>
   <div class="hud" id="hud">⏺ 00:00 · 0.0 MB</div>
@@ -139,16 +197,26 @@
 
 <script>
   const $ = id => document.getElementById(id);
-
   const canvas = $('VisualCanvas');
   const ctx = canvas.getContext('2d');
   const audioEl = $('audioElement');
   const iframe = $('sandbox');
 
+  /* ---------- Aspect ratio config ---------- */
+  const RATIOS = {
+    '9:16': { w: 720,  h: 1280 },  // YouTube Shorts / Reels / TikTok
+    '16:9': { w: 1280, h: 720  },  // YouTube Long (landscape)
+    '1:1' : { w: 1080, h: 1080 },  // Square
+    '4:5' : { w: 1080, h: 1350 }   // Instagram portrait
+  };
+  let currentRatioKey = '9:16';
+
+  /* ---------- State ---------- */
   let recorder = null;
   let chunks = [];
   let recordedBytes = 0;
   let animId = null;
+  let tabDrawId = null;
   let autoStopTimer = null;
   let hudTimer = null;
   let audioCtx = null;
@@ -159,9 +227,11 @@
   let recStartTime = 0;
   let wakeLock = null;
   let displayStream = null;
+  let tabVideo = null;
+  let isHtmlCapture = false;
 
+  /* ---------- Helpers ---------- */
   function setStatus(msg) { $('statusMsg').innerText = 'Status: ' + msg; }
-
   function pad(n) { return String(n).padStart(2, '0'); }
   function fmtTime(sec) {
     sec = Math.floor(sec);
@@ -171,26 +241,25 @@
 
   function updateHud() {
     const elapsed = recStartTime ? (performance.now() - recStartTime) / 1000 : 0;
-    $('hud').innerText = '⏺ ' + fmtTime(elapsed) + ' · ' + fmtBytes(recordedBytes);
+    const text = '⏺ ' + fmtTime(elapsed) + ' · ' + fmtBytes(recordedBytes);
+    $('hud').innerText = text;
+    if (isHtmlCapture) document.title = '⏺ ' + fmtTime(elapsed) + ' — Simple Code Studio';
   }
-
   function startHud() {
-    recStartTime = performance.now();
-    updateHud();
+    recStartTime = performance.now(); updateHud();
     hudTimer = setInterval(updateHud, 500);
   }
-
   function clearTimers() {
     if (animId) cancelAnimationFrame(animId);
+    if (tabDrawId) cancelAnimationFrame(tabDrawId);
     if (autoStopTimer) clearTimeout(autoStopTimer);
     if (hudTimer) clearInterval(hudTimer);
-    animId = null; autoStopTimer = null; hudTimer = null;
+    animId = null; tabDrawId = null; autoStopTimer = null; hudTimer = null;
   }
 
   async function requestWakeLock() {
-    try {
-      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-    } catch (e) { /* ignore */ }
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); }
+    catch (e) {}
   }
   function releaseWakeLock() {
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
@@ -198,76 +267,119 @@
 
   function setDuration(sec) { $('maxSecInput').value = String(sec); }
 
+  /* ---------- Aspect ratio selection ---------- */
+  function selectRatio(key) {
+    if (!RATIOS[key]) return;
+    currentRatioKey = key;
+    const r = RATIOS[key];
+    canvas.width = r.w;
+    canvas.height = r.h;
+    canvas.style.aspectRatio = r.w + ' / ' + r.h;
+    iframe.style.aspectRatio = r.w + ' / ' + r.h;
+    document.querySelectorAll('.ratio-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.ratio === key);
+    });
+  }
+
+  function initRatioButtons() {
+    document.querySelectorAll('.ratio-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectRatio(btn.dataset.ratio));
+    });
+    selectRatio('9:16');
+  }
+
+  $('engineSelect').addEventListener('change', () => {
+    const isHtml = $('engineSelect').value === 'html';
+    $('engineHint').innerText = isHtml
+      ? 'HTML mode records this tab (browser will ask you to share "This Tab"). Video is cropped to your selected shape.'
+      : 'Canvas mode records the canvas directly at the selected size.';
+  });
+
+  /* ---------- Reset / refresh ---------- */
   function refreshAll() {
     resetStudio();
     $('codeInput').value = '';
     $('audioInput').value = '';
     $('maxSecInput').value = '0';
+    selectRatio('9:16');
   }
 
   function resetStudio() {
     clearTimers();
-    audioEl.pause();
-    audioEl.onended = null;
-    if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop(); } catch (e) {}
-    }
-    if (displayStream) { displayStream.getTracks().forEach(t => t.stop()); displayStream = null; }
+    audioEl.pause(); audioEl.onended = null;
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
     recorder = null;
+    if (tabVideo) { tabVideo.pause(); tabVideo.srcObject = null; tabVideo = null; }
+    if (displayStream) { displayStream.getTracks().forEach(t => t.stop()); displayStream = null; }
     releaseWakeLock();
+    isHtmlCapture = false;
+    document.title = 'Simple Code Studio — Shorts & Long Video';
     $('setupScreen').style.display = 'block';
     $('previewArea').style.display = 'none';
     $('actionArea').innerHTML = '';
     $('stopBtn').style.display = 'block';
-    canvas.style.display = 'block';
-    iframe.style.display = 'none';
+    $('hud').style.display = 'block';
+    $('statusMsg').style.display = 'block';
+    resetPreviewUI();
     iframe.srcdoc = '';
   }
 
+  function resetPreviewUI() {
+    iframe.style.cssText = '';
+    iframe.style.display = 'none';
+    canvas.style.position = '';
+    canvas.style.left = '';
+    canvas.style.top = '';
+    canvas.style.width = '';
+    canvas.style.height = '';
+    canvas.style.display = 'block';
+    const r = RATIOS[currentRatioKey];
+    canvas.width = r.w; canvas.height = r.h;
+    canvas.style.aspectRatio = r.w + ' / ' + r.h;
+  }
+
+  /* ---------- Copy code ---------- */
   function copyStudioCode() {
     const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const btn = $('copyBtn');
-    const done = () => {
-      btn.innerText = '✓ Copied';
-      setTimeout(() => { btn.innerText = 'Copy Code'; }, 1800);
-    };
+    const done = () => { btn.innerText = '✓ Copied'; setTimeout(() => { btn.innerText = 'Copy Code'; }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(fullHtml).then(done).catch(() => fallbackCopy(fullHtml, done));
-    } else {
-      fallbackCopy(fullHtml, done);
-    }
+    } else fallbackCopy(fullHtml, done);
   }
-
   function fallbackCopy(text, cb) {
     const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
-    cb();
+    document.body.removeChild(ta); cb();
   }
 
-  async function setupAudio() {
-    const file = $('audioInput').files[0];
-    if (!file) return false;
-
-    if (audioEl.src && audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
-    audioEl.src = URL.createObjectURL(file);
-    audioEl.currentTime = 0;
-
+  /* ---------- Audio graph ---------- */
+  async function ensureAudioGraph() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
       destStream = audioCtx.createMediaStreamDestination();
+    }
+    if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
+  }
+
+  async function setupAudioFile() {
+    const file = $('audioInput').files[0];
+    if (!file) return false;
+    await ensureAudioGraph();
+    if (audioEl.src && audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
+    audioEl.src = URL.createObjectURL(file);
+    audioEl.currentTime = 0;
+    if (!audioSourceNode) {
       audioSourceNode = audioCtx.createMediaElementSource(audioEl);
       audioSourceNode.connect(destStream);
       audioSourceNode.connect(audioCtx.destination);
     }
-    if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
     return true;
   }
 
+  /* ---------- Mime picker ---------- */
   function pickMimeType() {
     const candidates = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
@@ -282,149 +394,13 @@
     return '';
   }
 
+  /* ---------- Stop / finalize ---------- */
   function stopRecordingNow() {
     clearTimers();
     audioEl.pause();
     if (recorder && recorder.state !== 'inactive') {
       try { recorder.stop(); } catch (e) { finalize(); }
-    } else {
-      finalize();
-    }
-  }
-
-  async function getTabStream() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      throw new Error('Tab capture not supported in this browser.');
-    }
-    const s = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 30 },
-      audio: true,
-      preferCurrentTab: true,
-      selfBrowserSurface: 'include'
-    });
-    displayStream = s;
-    s.getVideoTracks()[0].addEventListener('ended', () => stopRecordingNow());
-    return s;
-  }
-
-  async function startProcess() {
-    const genBtn = $('genBtn');
-    genBtn.disabled = true;
-
-    try {
-      clearTimers();
-      isFinalized = false;
-      chunks = [];
-      recordedBytes = 0;
-
-      const engine = $('engineSelect').value;
-      const code = $('codeInput').value;
-      const maxSec = Math.max(0, Number($('maxSecInput').value) || 0);
-      const bitrate = Number($('qualitySelect').value) || 5000000;
-      const hasAudio = await setupAudio();
-
-      $('setupScreen').style.display = 'none';
-      $('previewArea').style.display = 'block';
-      $('actionArea').innerHTML = '';
-      $('stopBtn').style.display = 'block';
-
-      setStatus('Preparing stream...');
-
-      let stream;
-      if (engine === 'html') {
-        // HTML/CSS/JS needs the real DOM → record the tab, not the canvas
-        canvas.style.display = 'none';
-        iframe.style.display = 'block';
-        iframe.srcdoc = code;
-        setStatus('Choose "This Tab" in the share dialog...');
-        stream = await getTabStream();
-      } else {
-        canvas.style.display = 'block';
-        iframe.style.display = 'none';
-        stream = canvas.captureStream(30);
-        if (hasAudio && destStream && destStream.stream) {
-          destStream.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-        }
-      }
-
-      const chosenMime = pickMimeType();
-      activeMimeType = chosenMime || 'video/webm';
-
-      const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 };
-      if (chosenMime) options.mimeType = chosenMime;
-      recorder = new MediaRecorder(stream, options);
-
-      recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) {
-          chunks.push(e.data);
-          recordedBytes += e.data.size;
-          updateHud();
-        }
-      };
-      recorder.onstop = finalize;
-      recorder.onerror = e => setStatus('Recorder error: ' + (e.error ? e.error.name : 'unknown'));
-
-      recorder.start(1000);   // 1s slices → smoother memory handling on long runs
-      startHud();
-      requestWakeLock();
-
-      if (hasAudio) {
-        await audioEl.play().catch(err => setStatus('Audio play issue: ' + err.message));
-        audioEl.onended = () => stopRecordingNow();
-      }
-
-      if (engine === 'js') {
-        setStatus(hasAudio
-          ? 'Recording Canvas with Audio...'
-          : (maxSec > 0 ? `Recording Canvas (${maxSec}s)...` : 'Recording Canvas (tap Stop when done)...'));
-        runCanvasLoop(code, hasAudio);
-      } else {
-        setStatus(maxSec > 0 ? `Recording tab (${maxSec}s)...` : 'Recording tab (tap Stop when done)...');
-      }
-
-      if (maxSec > 0 && !hasAudio) {
-        autoStopTimer = setTimeout(() => stopRecordingNow(), maxSec * 1000);
-      }
-    } catch (err) {
-      setStatus('Start error: ' + err.message);
-      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
-    } finally {
-      genBtn.disabled = false;
-    }
-  }
-
-  function runCanvasLoop(userCode, hasAudio) {
-    const startTime = performance.now();
-    let userFn;
-
-    try {
-      userFn = new Function('ctx', 'width', 'height', 'time', userCode);
-    } catch (err) {
-      setStatus('Syntax Error: ' + err.message);
-      stopRecordingNow();
-      return;
-    }
-
-    function render() {
-      if (!recorder || recorder.state === 'inactive') return;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const t = (hasAudio && !audioEl.paused && audioEl.currentTime > 0)
-        ? audioEl.currentTime
-        : (performance.now() - startTime) / 1000;
-
-      try {
-        userFn(ctx, canvas.width, canvas.height, t);
-      } catch (err) {
-        ctx.fillStyle = '#ff0000';
-        ctx.font = '28px sans-serif';
-        ctx.fillText('Execution Error: ' + err.message, 40, 100);
-      }
-
-      animId = requestAnimationFrame(render);
-    }
-
-    render();
+    } else finalize();
   }
 
   function finalize() {
@@ -434,12 +410,12 @@
     releaseWakeLock();
     $('stopBtn').style.display = 'none';
 
+    if (tabVideo) { tabVideo.pause(); tabVideo.srcObject = null; tabVideo = null; }
     if (displayStream) { displayStream.getTracks().forEach(t => t.stop()); displayStream = null; }
+    isHtmlCapture = false;
+    document.title = 'Simple Code Studio — Shorts & Long Video';
 
-    if (!chunks.length) {
-      setStatus('No video data recorded.');
-      return;
-    }
+    if (!chunks.length) { setStatus('No video data recorded.'); resetPreviewUI(); return; }
 
     const isMp4 = activeMimeType.includes('mp4');
     const mimeOut = isMp4 ? 'video/mp4' : 'video/webm';
@@ -447,18 +423,98 @@
     const blob = new Blob(chunks, { type: mimeOut });
     const url = URL.createObjectURL(blob);
 
+    resetPreviewUI();
     $('actionArea').innerHTML =
       `<a href="${url}" download="generated_video.${ext}" class="dl-btn">⬇ Download Video (.${ext.toUpperCase()}, ${fmtBytes(blob.size)})</a>`;
     setStatus(`Complete (${ext.toUpperCase()}, ${fmtBytes(blob.size)}) — ready to download.`);
     chunks = [];
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && recorder && recorder.state === 'recording') {
-      setStatus('Tab is hidden — canvas may freeze. Keep this tab visible!');
-    }
-  });
-</script>
+  /* ---------- Tab capture helpers ---------- */
+  async function getDisplayStream() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia)
+      throw new Error('Tab capture not supported in this browser.');
+    return await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30 },
+      audio: true,
+      preferCurrentTab: true,
+      selfBrowserSurface: 'include'
+    });
+  }
 
-</body>
-</html>
+  function drawCover(c, video, cw, ch) {
+    const vw = video.videoWidth || 1;
+    const vh = video.videoHeight || 1;
+    const scale = Math.max(cw / vw, ch / vh);
+    const dw = vw * scale, dh = vh * scale;
+    c.drawImage(video, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  }
+
+  function prepareHtmlCaptureUI(ratioW, ratioH) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const targetRatio = ratioW / ratioH;
+    const viewportRatio = vw / vh;
+    let ifW, ifH;
+    if (targetRatio > viewportRatio) { ifW = vw; ifH = vw / targetRatio; }
+    else { ifH = vh; ifW = vh * targetRatio; }
+
+    iframe.style.cssText = `
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: ${ifW}px; height: ${ifH}px; max-width: none; max-height: none;
+      aspect-ratio: auto; z-index: 99999; background: #000;
+      border: 0; border-radius: 0; margin: 0; display: block;`;
+    canvas.style.cssText = `
+      position: fixed; left: -99999px; top: 0;
+      display: block; width: 1px; height: 1px;`;
+    canvas.width = ratioW; canvas.height = ratioH;
+
+    $('setupScreen').style.display = 'none';
+    $('previewArea').style.display = 'block';
+    $('actionArea').innerHTML = '';
+    $('hud').style.display = 'none';
+    $('statusMsg').style.display = 'none';
+    $('stopBtn').style.display = 'none';
+  }
+
+  function startTabDrawLoop(tabStream) {
+    tabVideo = document.createElement('video');
+    tabVideo.srcObject = tabStream;
+    tabVideo.muted = true;
+    tabVideo.playsInline = true;
+    tabVideo.play().then(() => {
+      function draw() {
+        if (!recorder || recorder.state !== 'recording') return;
+        if (tabVideo && tabVideo.readyState >= 2) {
+          drawCover(ctx, tabVideo, canvas.width, canvas.height);
+        }
+        tabDrawId = requestAnimationFrame(draw);
+      }
+      draw();
+    }).catch(err => setStatus('Tab video error: ' + err.message));
+  }
+
+  /* ---------- Main start ---------- */
+  async function startProcess() {
+    const genBtn = $('genBtn');
+    genBtn.disabled = true;
+
+    try {
+      clearTimers();
+      isFinalized = false;
+      chunks = []; recordedBytes = 0;
+
+      const engine = $('engineSelect').value;
+      const code = $('codeInput').value;
+      const maxSec = Math.max(0, Number($('maxSecInput').value) || 0);
+      const bitrate = Number($('qualitySelect').value) || 5000000;
+      const ratio = RATIOS[currentRatioKey];
+
+      $('setupScreen').style.display = 'none';
+      $('previewArea').style.display = 'block';
+      $('actionArea').innerHTML = '';
+      $('stopBtn').style.display = 'block';
+      $('hud').style.display = 'block';
+      $('statusMsg').style.display = 'block';
+
+      let stream = null;
+      let 
